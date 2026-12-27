@@ -1,3 +1,4 @@
+import { ReviewsProvider } from './features/reviews/ReviewsContext.jsx'
 import { CatalogOverridesProvider } from './features/admin/CatalogOverridesContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { BookingsProvider } from './features/booking/BookingsContext.jsx'
@@ -28,6 +29,7 @@ export default function App() {
           <BookingsProvider>
           <FavoritesProvider>
             <CatalogOverridesProvider>
+            <ReviewsProvider>
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
@@ -46,6 +48,7 @@ export default function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
+          </ReviewsProvider>
           </CatalogOverridesProvider>
           </FavoritesProvider>
           </BookingsProvider>

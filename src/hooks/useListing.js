@@ -1,3 +1,5 @@
+import { useReviews } from '../features/reviews/ReviewsContext.jsx'
+import { applyReviewRating } from '../features/reviews/reviewState.js'
 import { useMemo } from 'react'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { useCatalogOverrides } from '../features/admin/CatalogOverridesContext.jsx'
@@ -12,7 +14,9 @@ export function useListing(id) {
   const deleted = changes.deleted.includes(id)
   const { status, data, error, retry } = useApiResource(fetchListing, id, !local && !deleted)
   const localized = useMemo(() => local ? localizeRecord(local, language) : null, [local, language])
+  const { index } = useReviews()
+  const rated = useMemo(() => applyReviewRating(localized || data, index), [localized, data, index])
   if (deleted) return { status: 'notFound', listing: null, retry }
-  if (local) return { status: 'success', listing: localized, retry }
-  return { status: error?.status === 404 ? 'notFound' : status, listing: data, error, retry }
+  if (local) return { status: 'success', listing: rated, retry }
+  return { status: error?.status === 404 ? 'notFound' : status, listing: rated, error, retry }
 }

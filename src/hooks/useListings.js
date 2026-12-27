@@ -1,3 +1,5 @@
+import { useReviews } from '../features/reviews/ReviewsContext.jsx'
+import { applyReviewRating } from '../features/reviews/reviewState.js'
 import { useMemo } from 'react'
 import { useCatalogOverrides } from '../features/admin/CatalogOverridesContext.jsx'
 import { mergeCatalog } from '../features/admin/catalogOverrides.js'
@@ -12,6 +14,7 @@ export function useListings() {
   const { status, data, error, retry } = useApiResource(loadAll, 'all')
   const { changes } = useCatalogOverrides()
   const { language } = useLanguage()
-  const items = useMemo(() => data ? mergeCatalog(data, changes, language) : emptyItems, [data, changes, language])
+  const { index } = useReviews()
+  const items = useMemo(() => data ? mergeCatalog(data, changes, language).map(item => applyReviewRating(item, index)) : emptyItems, [data, changes, language, index])
   return { status, items, error, retry }
 }

@@ -16,9 +16,9 @@ export default function ListingHero({ listing }) {
           <h1>{name} · {city}</h1>
           <p className="detail-location"><MapPin size={18} aria-hidden="true" />{city} · {t(listing.areaKey)}</p>
         </div>
-        <span className="detail-rating" aria-label={t('listing.rating', { value: rating })}>
+        <span className="detail-rating" aria-label={t(listing.reviewCount ? 'review.ratingLabel' : 'listing.rating', { value: rating, count: listing.reviewCount })}>
           <Star size={19} aria-hidden="true" fill="currentColor" />
-          <strong>{rating}</strong><span>/ 5</span>
+          <strong>{rating}</strong><span>/ 5</span>{listing.reviewCount > 0 && <small>({listing.reviewCount})</small>}
         </span>
       </header>
       <figure className="detail-photo">

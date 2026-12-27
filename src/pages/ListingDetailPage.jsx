@@ -1,3 +1,4 @@
+import ListingReviews from '../features/reviews/ListingReviews.jsx'
 import { useEffect } from 'react'
 import { ArrowLeft, AlertCircle, LoaderCircle, RefreshCw, SearchX } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -43,7 +44,7 @@ export default function ListingDetailPage() {
         <>
           <ListingHero listing={listing} />
           <div className="detail-body">
-            <ListingFacts listing={listing} />
+            <div className="detail-facts"><ListingFacts listing={listing} /><ListingReviews key={listing.id} listing={listing} /></div>
             <ListingPricePanel listing={listing} />
           </div>
         </>
