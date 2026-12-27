@@ -3,6 +3,8 @@ import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App.jsx'
+import { THEME_STORAGE_KEY } from './context/ThemeContext.jsx'
+import { AUTH_STORAGE_KEY } from './context/AuthContext.jsx'
 import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
 import { translations, translate } from './i18n/translations.js'
 
@@ -554,5 +556,60 @@ describe('compound filter tabs', () => {
     await userEvent.click(within(types).getByRole('link', { name: translate('kk', 'type.cottage.title') }))
     expect(within(cities).getByRole('link', { name: 'Ақтау' })).toHaveAttribute('aria-current', 'page')
     expect(within(types).getByRole('link', { name: 'Коттедждер' })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+describe('theme and demo session contexts', () => {
+  it('switches theme, updates the root and restores it after a remount', async () => {
+    const first = show('/')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+    await userEvent.click(screen.getByRole('button', { name: 'Қараңғы режим' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+    expect(screen.getByRole('button', { name: 'Жарық режим' })).toHaveAttribute('aria-pressed', 'true')
+    first.unmount()
+    show('/stays')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    await userEvent.click(screen.getByRole('button', { name: 'Жарық режим' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  })
+  it('retains theme through navigation and language changes', async () => {
+    show('/')
+    await userEvent.click(screen.getByRole('button', { name: 'Қараңғы режим' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Каталогқа өту' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByRole('button', { name: 'Light mode' })).toHaveAttribute('aria-pressed', 'true')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+  })
+  it('creates a fictional session, restores it and clears it on logout', async () => {
+    const first = show('/')
+    await userEvent.click(screen.getByRole('button', { name: 'Демо кіру' }))
+    expect(screen.getByRole('button', { name: 'Демо шығу' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY))).toEqual({ id: 'demo-traveler', role: 'traveler' })
+    first.unmount()
+    show('/favorites')
+    await userEvent.click(screen.getByRole('button', { name: 'Демо шығу' }))
+    expect(screen.getByRole('button', { name: 'Демо кіру' })).toBeInTheDocument()
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
+  })
+  it('recovers invalid theme and rejects a forged or malformed session', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'invalid')
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'admin', password: 'not-real' }))
+    show('/')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+    expect(screen.getByRole('button', { name: 'Демо кіру' })).toBeInTheDocument()
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
+  })
+  it('does not change existing favorites or language when signing out', async () => {
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ favoriteIds: ['almaty-hotel-01'], compareIds: [] }))
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en')
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark')
+    show('/')
+    await userEvent.click(screen.getByRole('button', { name: 'Demo sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Demo sign out' }))
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual(['almaty-hotel-01'])
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
   })
 })

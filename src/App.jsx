@@ -1,3 +1,5 @@
+import { ThemeProvider } from './context/ThemeContext.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
@@ -13,19 +15,23 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 export default function App() {
   return (
     <LanguageProvider>
-      <FavoritesProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="stays" element={<CatalogPreviewPage />} />
-            <Route path="stays/:id" element={<ListingDetailPage />} />
-            <Route path="map" element={<MapPage />} />
-            <Route path="favorites" element={<FavoritesPage />} />
-            <Route path="compare" element={<ComparePage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </FavoritesProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <FavoritesProvider>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<HomePage />} />
+                <Route path="stays" element={<CatalogPreviewPage />} />
+                <Route path="stays/:id" element={<ListingDetailPage />} />
+                <Route path="map" element={<MapPage />} />
+                <Route path="favorites" element={<FavoritesPage />} />
+                <Route path="compare" element={<ComparePage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </FavoritesProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </LanguageProvider>
   )
 }

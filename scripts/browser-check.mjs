@@ -103,7 +103,40 @@ try {
   await page.reload()
   await page.getByRole('heading', { name: 'Map', exact: true }).waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  await page.getByRole('button', { name: 'Demo sign in' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Demo sign out' }).waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  await page.getByRole('button', { name: 'Demo sign out' }).click()
+  assert.equal(await page.evaluate(() => localStorage.getItem('hotelflow.demo-session.v1')), null)
+  await page.getByLabel('Website language').selectOption('kk')
+  await page.evaluate(() => localStorage.setItem('hotelflow.favorites.v1', JSON.stringify({
+    favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
+    compareIds: ['almaty-hotel-01', 'astana-hotel-01', 'aktau-hotel-01', 'turkistan-hotel-01'],
+  })))
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of paths) {
+      await page.goto(base + path)
+      if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
+      else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
+      else if (path === '/compare') await page.locator('.compare-table').waitFor()
+      else if (path.startsWith('/stays/')) await page.locator('.detail-photo').waitFor()
+      await page.locator('h1').waitFor()
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Dark overflow: ' + width + ' ' + path)
+      if (width === 360 || (width === 1280 && path === '/')) {
+        await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+        const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })))
+        assert.deepEqual(violations, [], 'Dark accessibility: ' + width + ' ' + path)
+      }
+      console.log('PASS dark viewport', width, path)
+    }
+  }
   assert.deepEqual(errors, [])
+  console.log('PASS: theme persistence, demo login and logout')
   console.log('PASS: keyboard, favorites, comparison, persistence, map, deep links, localization; no browser errors')
 } finally {
   await browser.close()

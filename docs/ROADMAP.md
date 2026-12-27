@@ -4,7 +4,7 @@
 
 | Кезең | 1-студент: іздеу және каталог | 2-студент: демо брондау және басқару |
 |---|---|---|
-| 1 | React бастапқы құрылым | ThemeContext (light/dark) және AuthContext, localStorage |
+| 1 | React бастапқы құрылым | Commit 11: ThemeContext (light/dark) және демо AuthContext, localStorage — дайын |
 | 2 | Басты бет дизайны | Демо профиль, login/logout және ProtectedRoute |
 | 3 | 5 қала каталогы | Брондау формасы, валидация |
 | 4 | Mock REST API | Қолжетімділік күнтізбесі |

@@ -61,3 +61,11 @@ Vitest құрамында selector, API contract, data, state unit-тестте�
 ## Қорытынды
 
 Бірінші студенттің 10 кезеңдік код пакеті аяқталды. ThemeContext, AuthContext, protected route, толық валидтелетін демо форма, брондау тарихы, басқару панелі және пікірлер — екінші студенттің жұмысы. GitHub-та нақты commits, pull request, финалдық PDF, 8–10 слайд, live demo немесе жергілікті іске қосу туралы түсіндірме, екі студенттің қорғауы әлі қажет. Авторлар өздері қолданған AI көмегін және кітапханаларды ашық көрсетіп, кодтың не істейтінін түсіндіруі тиіс.
+
+## Commit 11 қосымша тексерісі
+
+- ESLint 0 error/warning; production build; Vitest 95/95.
+- 8 бет/күй × 3 өлшем × 2 тақырып = 48/48 viewport тест. 9 light + 9 dark axe-core тексерісі: violation жоқ.
+- Chrome нақты әрекеттері: theme toggle және refresh, demo login/logout және refresh, алдындағы favorite/compare/map/navigation/language сценарийлері. Browser error жоқ.
+- Карта фоны автоматты тестте жасанды бір түсті тайл; нақты интернеттегі OSM фон өзгеріссіз.
+- Lighthouse Commit 10 нәтижесі тарихи; Commit 11-де қайта өлшенбеді.

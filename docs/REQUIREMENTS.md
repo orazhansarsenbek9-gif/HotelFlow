@@ -1,6 +1,6 @@
 # HotelFlow — екі тапсырма файлы бойынша сәйкестік
 
-Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 10-дағы жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
+Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 11-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
 
 | Талап | Ағымдағы жағдай / жоспар |
 |---|---|
@@ -8,8 +8,8 @@
 | useState, 3–4 интерактивті сценарий | Іздеу, біріккен категория/баға/рейтинг/қонақ/ыңғайлылық сүзгілері, сұрыптау, қала таңдау, тіл ауыстыру. URL күйі useSearchParams арқылы; useState тіл, қала, жүктеу және retry үшін. Таңдаулылар мен салыстыру useState арқылы сақталады; форма және тақырып екінші студентке. |
 | useEffect, REST, cleanup, localStorage | Mock API, AbortController, таймерді тазарту, тіл сақтау — дайын. |
 | Динамикалық document.title | Басты бет, каталог, нысанның жеке беті (атауы және қаласы), карта, таңдаулылар, салыстыру және 404 — дайын; жаңа маршруттарға қосылады. |
-| ThemeContext (light/dark, localStorage) | Жоспар: 2-студент, 1-кезең. |
-| AuthContext немесе CartContext/AppContext | Жоспар: 2-студент, 1-кезең AuthContext; 1-студент, 9-кезең FavoritesContext — дайын: useFavorites, localStorage және 4 нысанға дейін салыстыру. LanguageContext те бар (қосымша). |
+| ThemeContext (light/dark, localStorage) | Commit 11 — дайын: ThemeProvider, useTheme(), түбірлік data-theme, үш тіл, тақырыпты сақтау. |
+| AuthContext немесе CartContext/AppContext | Commit 11: AuthProvider, useAuth(), жергілікті демо login/logout — дайын; 1-студент, 9-кезең FavoritesContext — дайын: useFavorites, localStorage және 4 нысанға дейін салыстыру. LanguageContext те бар (қосымша). |
 | BrowserRouter, Routes, NavLink, Link | Дайын. |
 | Dynamic detail useParams | Commit 06 — дайын: /stays/:id, useParams, жеке REST сұрауы және 404. |
 | Форма маршруты, ProtectedRoute | Жоспар: 2-студент, 2–3-кезең. Демо авторизация, нақты құпиясөз/төлем деректері сұралмайды. |
@@ -19,7 +19,7 @@
 | useCallback | Сүзгі өзгерту және тазарту callback-тері; тәуелділіктер өзгермегенде функцияның identity-і сақталады. FavoritesProvider әрекеттері useCallback арқылы тұрақтандырылған. |
 | React.memo | ListingCard: listing prop және тіл контексті өзгермесе, ата-ананың қайта рендерінде карточка қайта рендерленбейді. |
 | Loading/Empty/Error/404 | Каталог үшін дайын. Деталь және картада loading/error/retry дайын; профиль және форма кейін. |
-| Семантика, alt, label/htmlFor, контраст, мобильді | Chromium-да 360/768/1280: 8 маршрут/күй × 3 өлшем — 24/24. Пернетақта, фокус, axe-core 9 тексеріс және Lighthouse accessibility 100 (басты бет пен каталог). |
+| Семантика, alt, label/htmlFor, контраст, мобильді | Chromium-да 360/768/1280: 8 маршрут/күй × 3 өлшем × 2 тақырып — 48/48. Пернетақта, фокус, axe-core 18 тексеріс және Lighthouse accessibility 100 (Commit 10, басты бет пен каталог; финалда қайта өлшеу қажет). |
 | README, чистый код, защита | README және тексеру командалары бар; Браузерлік тестте JS/console error жоқ; ESLint 0 error / 0 warning. PDF пен слайд екінші студентпен бірге финалда. |
 | Бастапқы талап: ≥8 компонент, тест, ≥15 commit, PR, balanced contributions | Автоматты тесттер бар; нақты GitHub commit және PR-ды студенттер жасайды. Кемінде 15 шынайы commit; 10 кезең әр студентке. |
 | Custom hook 2 жерде, advanced pattern | useApiResource ортақ custom hook каталогта, картада және жеке бетте (useListings және useListing арқылы) қолданылады; useLanguage бірнеше компонентте. Compound Components: CatalogTabGroup + CatalogTabGroup.Item, ортақ Context арқылы басқарылатын екі тәуелсіз сүзгі тобы — дайын. |
@@ -38,3 +38,5 @@
 - Commit 09: /favorites және /compare маршруттары, FavoritesProvider арқылы ортақ күй, контекстің memoized value-і, useCallback әрекеттері, localStorage-та тек ID-лер сақталады.
 
 - Commit 10: React.lazy арқылы Leaflet бөлек жүктеледі; бастапқы JS шамамен 405,44 КБ → 253 КБ; responsive WebP мұқаба; API schema validation; route focus; ESLint; 90/90 тест және қосымша browser-check.mjs. Толық нәтиже: docs/QA.md.
+
+- Commit 11: 95/95 Vitest, 48/48 Chrome viewport, 18 axe-core аудит. Тақырып, локализация, таңдаулылар және демо сессия тәуелсіз. AuthContext нақты сервер авторизациясы емес.

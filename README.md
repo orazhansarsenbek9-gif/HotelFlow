@@ -251,3 +251,23 @@ git push
 Екінші студент өз GitHub аккаунтымен shared repository-ге collaborator ретінде қосылады. Бірінші студенттің main тармағынан соңғы кодты алып, бөлек branch жасайды. Мысалы, клондалған репозиторийде: `git switch -c feature/booking`. Өзінің жаңа модульдерін сол тармақта commit жасап, `git push -u origin feature/booking` арқылы жүктеп, GitHub-та Pull Request ашады. Бірінші студенттің бұрынғы commit тарихын қайтадан git init арқылы жасамаңыз. Екі студенттің нақты үлесін сақтау маңызды.
 
 Жобаның қазір жергілікті production preview режимі тексерілді. Public live demo, PDF есеп және презентация — барлық функциялар бірге аяқталғаннан кейін.
+
+## 11 — Екінші студент: ThemeContext және демо AuthContext
+
+- `src/context/ThemeContext.jsx`: ThemeProvider, useTheme(), toggleTheme(), setTheme(), light/dark; localStorage кілті `hotelflow.theme`. HTML data-theme және CSS token/override арқылы барлық негізгі беттерге қолданылады.
+- Header-дегі ай/күн батырмасы тақырыпты ауыстырады, қайта жүктегенде сақталады. Үш тілге сәйкес қолжетімді атаулар.
+- `src/context/AuthContext.jsx`: AuthProvider, useAuth(), login(), logout(), isAuthenticated. Бір ғана ойдан шығарылған traveler сессиясы `hotelflow.demo-session.v1` кілтінде сақталады. Құпиясөз, email, төлем немесе нақты аккаунт деректері сұралмайды. Демо сессия нақты қорғалған серверлік авторизация емес.
+- Header-дегі Демо кіру/Демо шығу батырмасы сессияны сынауға мүмкіндік береді. Жеке профиль, login маршруты және ProtectedRoute — Commit 12.
+- 95/95 Vitest тест, ESLint және build сәтті. Browser check: light және dark тақырыптарында 48 viewport тексерісі, 18 axe-core сканы, сессия/тақырып persistence сценарийі. Карта тайлдары автоматты тестте алмастырылған.
+
+Диор өз атынан жасаған және тексерген жаңа өзгерістерін бөлек `feature/booking` тармағына commit жасайды. ZIP ішіндегі HotelFlow мазмұнын клондалған репозиторийдің түбіріне біріктіріп, оның .git папкасын сақтау керек.
+
+```powershell
+git branch --show-current
+git status
+npm install
+npm run check
+git add .
+git commit -m "Add theme context and demo authentication session"
+git push -u origin feature/booking
+```
