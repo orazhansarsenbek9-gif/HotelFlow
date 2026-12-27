@@ -301,3 +301,18 @@ git add .
 git commit -m "Add controlled demo booking form and validation"
 git push
 ```
+
+## 14 — Екінші студент: қолжетімділік күнтізбесі
+
+- `AvailabilityCalendar.jsx`: үш тілдегі ай/апта атаулары, ай ауыстыру, бос/бос емес түндер, келу/кету таңдау және диапазонның көрінісі.
+- `availability.js`: әр нысанға тұрақты демо бос емес түндер; алдағы 365 күн; check-out күні түндерге қосылмайды.
+- `BookingForm.jsx` controlled күн өрістері мен күнтізбе синхронды. Қолмен енгізу де сол availability тексерісінен өтеді.
+- `dateHelpers.js`: күндерді ISO date-only күйінде өңдеу, уақыт белдеуінен тәуелсіз айлық есеп.
+- `npm run check`: 113/113, build/lint сәтті. Browser test жаңартылды, Chromium қолжетімсіз болғандықтан қайта орындалмады.
+- Күнтізбе — ойдан шығарылған дерек; нақты брондалған орындарды көрсетпейді.
+
+```powershell
+git add .
+git commit -m "Add demo availability calendar and date range validation"
+git push
+```

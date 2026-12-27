@@ -3,6 +3,8 @@ import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App.jsx'
+import { addDays, availabilityError, isBlockedNight } from './features/booking/availability.js'
+import { localDateString } from './features/booking/dateHelpers.js'
 import { getSafeReturnPath } from './features/auth/returnPath.js'
 import { THEME_STORAGE_KEY } from './context/ThemeContext.jsx'
 import { AUTH_STORAGE_KEY } from './context/AuthContext.jsx'
@@ -661,13 +663,11 @@ describe('demo booking form', () => {
     expect(within(form).getByLabelText('Үлгі аты')).toHaveFocus()
     await userEvent.click(within(form).getByRole('button', { name: 'Үлгіні толтыру' }))
     expect(within(form).getByLabelText('Үлгі email')).toHaveAttribute('aria-invalid', 'false')
-    const future = new Date()
-    future.setDate(future.getDate() + 2)
-    const later = new Date(future)
-    later.setDate(later.getDate() + 2)
-    const dateValue = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-')
-    await userEvent.type(within(form).getByLabelText('Келу күні'), dateValue(future))
-    await userEvent.type(within(form).getByLabelText('Кету күні'), dateValue(later))
+    const today = localDateString()
+    let arrival = today
+    while (availabilityError('almaty-hotel-01', arrival, addDays(arrival, 2), today)) arrival = addDays(arrival, 1)
+    await userEvent.type(within(form).getByLabelText('Келу күні'), arrival)
+    await userEvent.type(within(form).getByLabelText('Кету күні'), addDays(arrival, 2))
     await userEvent.selectOptions(within(form).getByLabelText('Қонақ саны'), '2')
     await userEvent.click(within(form).getByRole('checkbox'))
     await userEvent.click(within(form).getByRole('button', { name: 'Демо брондауды растау' }))
@@ -688,5 +688,46 @@ describe('demo booking form', () => {
     first.unmount()
     show('/booking/invalid')
     expect(await screen.findByRole('heading', { name: translate('ru', 'detail.notFound') })).toBeInTheDocument()
+  })
+})
+
+
+describe('demo availability calendar', () => {
+  it('shows blocked nights, selects a valid range and rejects crossing a blocked night', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    show('/booking/almaty-hotel-01')
+    const calendar = await screen.findByRole('region', { name: 'Бос күндер күнтізбесі' })
+    await userEvent.click(within(calendar).getByRole('button', { name: 'Келесі ай' }))
+    const blocked = calendar.querySelector('button[data-blocked="true"]')
+    expect(blocked).toBeDisabled()
+    const blockedDay = blocked.dataset.date
+    const start = addDays(blockedDay, -1)
+    const findDay = day => calendar.querySelector(`button[data-date="${day}"]`)
+    expect(findDay(start)).not.toBeDisabled()
+    await userEvent.click(findDay(start))
+    expect(screen.getByLabelText('Келу күні')).toHaveValue(start)
+    await userEvent.click(findDay(addDays(blockedDay, 1)))
+    expect(within(calendar).getByRole('alert')).toHaveTextContent(translate('kk', 'booking.errorUnavailable'))
+    expect(screen.getByLabelText('Кету күні')).toHaveValue('')
+    await userEvent.click(findDay(blockedDay))
+    expect(screen.getByLabelText('Кету күні')).toHaveValue(blockedDay)
+    expect(within(calendar).queryByRole('alert')).not.toBeInTheDocument()
+    expect(findDay(start)).toHaveAttribute('aria-pressed', 'true')
+    expect(findDay(blockedDay)).toHaveAttribute('aria-pressed', 'true')
+  })
+  it('rejects a blocked night typed into the native date fields', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    show('/booking/almaty-hotel-01')
+    const form = await screen.findByRole('form')
+    let day = localDateString()
+    while (!isBlockedNight('almaty-hotel-01', day)) day = addDays(day, 1)
+    await userEvent.click(within(form).getByRole('button', { name: 'Үлгіні толтыру' }))
+    await userEvent.type(within(form).getByLabelText('Келу күні'), day)
+    await userEvent.type(within(form).getByLabelText('Кету күні'), addDays(day, 1))
+    await userEvent.click(within(form).getByRole('checkbox'))
+    await userEvent.click(within(form).getByRole('button', { name: 'Демо брондауды растау' }))
+    expect(within(form).getByLabelText('Кету күні')).toHaveAttribute('aria-invalid', 'true')
+    expect(within(form).getByText(translate('kk', 'booking.errorUnavailable'))).toBeInTheDocument()
+    expect(within(form).queryByRole('status')).not.toBeInTheDocument()
   })
 })

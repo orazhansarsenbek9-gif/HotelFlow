@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CheckCircle2, RotateCcw } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
+import AvailabilityCalendar from './AvailabilityCalendar.jsx'
+import { addDays, bookingEnd } from './availability.js'
 import { emptyBooking, localDateString, validateBooking } from './bookingValidation.js'
 
 export default function BookingForm({ listing }) {
@@ -9,7 +11,7 @@ export default function BookingForm({ listing }) {
   const [attempted, setAttempted] = useState(false)
   const [success, setSuccess] = useState(false)
   const today = localDateString()
-  const errors = attempted ? validateBooking(values, listing.guests, today) : {}
+  const errors = attempted ? validateBooking(values, listing.guests, today, listing.id) : {}
   const update = (field, value) => {
     setValues(previous => ({ ...previous, [field]: value }))
     setSuccess(false)
@@ -22,7 +24,7 @@ export default function BookingForm({ listing }) {
   const submit = event => {
     event.preventDefault()
     setAttempted(true)
-    const problems = validateBooking(values, listing.guests, today)
+    const problems = validateBooking(values, listing.guests, today, listing.id)
     if (Object.keys(problems).length) {
       setSuccess(false)
       event.currentTarget.elements.namedItem(Object.keys(problems)[0])?.focus()
@@ -43,11 +45,13 @@ export default function BookingForm({ listing }) {
     <form aria-label={t('booking.formTitle')} className="account-panel booking-form" onSubmit={submit} noValidate>
       <div className="booking-form-head"><h2>{t('booking.formTitle')}</h2><button type="button" className="account-secondary" onClick={() => { setValues(previous => ({ ...previous, name: 'Demo Traveler', email: 'traveler@example.com' })); setSuccess(false) }}>{t('booking.fillSample')}</button></div>
       <p>{t('booking.demoNotice')}</p>
+      <AvailabilityCalendar listingId={listing.id} today={today} arrival={values.arrival} departure={values.departure}
+        onChange={(arrival, departure) => { setValues(previous => ({ ...previous, arrival, departure })); setSuccess(false) }} />
       <div className="booking-field-grid">
         <div className="booking-field"><label htmlFor="booking-name">{t('booking.name')}</label><input {...fieldProps('name')} type="text" maxLength={60} autoComplete="off" placeholder="Demo Traveler" />{errorMessage('name')}</div>
         <div className="booking-field"><label htmlFor="booking-email">{t('booking.email')}</label><input {...fieldProps('email')} type="email" maxLength={120} autoComplete="off" placeholder="traveler@example.com" />{errorMessage('email')}</div>
-        <div className="booking-field"><label htmlFor="booking-arrival">{t('booking.arrival')}</label><input {...fieldProps('arrival')} type="date" min={today} />{errorMessage('arrival')}</div>
-        <div className="booking-field"><label htmlFor="booking-departure">{t('booking.departure')}</label><input {...fieldProps('departure')} type="date" min={values.arrival || today} />{errorMessage('departure')}</div>
+        <div className="booking-field"><label htmlFor="booking-arrival">{t('booking.arrival')}</label><input {...fieldProps('arrival')} type="date" min={today} max={addDays(bookingEnd(today), -1)} />{errorMessage('arrival')}</div>
+        <div className="booking-field"><label htmlFor="booking-departure">{t('booking.departure')}</label><input {...fieldProps('departure')} type="date" min={values.arrival || today} max={bookingEnd(today)} />{errorMessage('departure')}</div>
         <div className="booking-field"><label htmlFor="booking-guests">{t('booking.guests')}</label><select {...fieldProps('guests')}>{Array.from({ length: listing.guests }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select>{errorMessage('guests')}</div>
       </div>
       <div className="booking-consent">

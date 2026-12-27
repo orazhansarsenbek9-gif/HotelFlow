@@ -1,5 +1,6 @@
 // Optional production-browser audit. Start npm run preview first.
 import assert from 'node:assert/strict'
+import { addDays, availabilityError } from '../src/features/booking/availability.js'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
@@ -131,13 +132,19 @@ try {
   await page.getByRole('button', { name: 'Confirm demo booking' }).click()
   assert.equal(await page.getByLabel('Sample name').getAttribute('aria-invalid'), 'true')
   await page.getByRole('button', { name: 'Fill sample' }).click()
-  const dates = await page.evaluate(() => [2, 4].map(offset => {
+  const today = await page.evaluate(() => {
     const date = new Date()
-    date.setDate(date.getDate() + offset)
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
-  }))
-  await page.getByLabel('Check-in date').fill(dates[0])
-  await page.getByLabel('Check-out date').fill(dates[1])
+  })
+  const calendar = page.getByRole('region', { name: 'Availability calendar' })
+  await calendar.getByRole('button', { name: 'Next month' }).click()
+  const arrival = await calendar.locator('button[data-date][data-blocked="false"]').first().getAttribute('data-date')
+  const departure = addDays(arrival, 1)
+  assert.equal(availabilityError('almaty-hotel-01', arrival, departure, today), null)
+  await calendar.locator(`button[data-date="${arrival}"]`).click()
+  await calendar.locator(`button[data-date="${departure}"]`).click()
+  assert.equal(await page.getByLabel('Check-in date').inputValue(), arrival)
+  assert.equal(await page.getByLabel('Check-out date').inputValue(), departure)
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Confirm demo booking' }).click()
   await page.getByText('Demo form accepted', { exact: true }).waitFor()
