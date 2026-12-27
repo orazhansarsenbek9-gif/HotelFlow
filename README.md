@@ -149,3 +149,20 @@ git add .
 git commit -m "Add multilingual search filters and catalog sorting"
 git push
 ```
+
+## 06 — Нысанның жеке беті
+
+- Динамикалық маршрут: `/stays/:id` (React Router `useParams`).
+- Әр карточкадан тиісті нысанға Link арқылы өту. Үлгі: `/stays/almaty-hotel-01`.
+- `GET /api/listings/:id`: 150 бірегей нысанның жеке дерегі. Суреті, сипаттамасы, бағасы, рейтинг, қонақ сыйымдылығы, жатын бөлмесі, орналасу аймағы және ыңғайлылықтары.
+- Қате ID үшін 404, жүктелу күйі, сервер қатесі және retry.
+- Каталогқа қайту бұрынғы іздеу, сүзгі, сұрыптау және бет нөмірін сақтайды (router navigation state арқылы). Тікелей ашылған detail үшін каталогқа жалпы сілтеме бар.
+- `useApiResource`: каталог және жеке бет үшін ортақ custom hook, сұранысты тоқтату, timeout, ескі жауаптың көрсетілуіне жол бермеу.
+- Нысан атауы, қаласы және тіл бойынша динамикалық document.title.
+- Нақты брондау, төлем және нақты мекенжай қолданылмайды; баға мен суреттер үлгі болып қалады.
+
+```powershell
+git add .
+git commit -m "Add dynamic accommodation details and reusable API hook"
+git push
+```

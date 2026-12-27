@@ -17,3 +17,15 @@ export async function fetchListings({ signal } = {}) {
   }
   return data.items
 }
+
+export async function fetchListing(id, { signal } = {}) {
+  const response = await fetch(`/api/listings/${encodeURIComponent(id)}`, { signal, headers: { Accept: 'application/json' } })
+  if (!response.ok) {
+    const error = new Error(`HTTP ${response.status}`)
+    error.status = response.status
+    throw error
+  }
+  const data = await response.json()
+  if (!isListing(data?.item) || data.item.id !== id) throw new Error('INVALID_LISTING_RESPONSE')
+  return data.item
+}

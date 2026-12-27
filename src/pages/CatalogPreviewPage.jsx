@@ -51,7 +51,7 @@ export default function CatalogPage() {
       </div>}
       {status === 'success' && matches.length > 0 ? (
         <>
-          <div className="listing-grid">{pageData.items.map(listing => <ListingCard key={listing.id} listing={listing} />)}</div>
+          <div className="listing-grid">{pageData.items.map(listing => <ListingCard key={listing.id} listing={listing} catalogSearch={params.toString()} />)}</div>
           <CatalogPagination page={pageData.page} totalPages={pageData.totalPages} linkFor={number => catalogUrl(filters, number)} />
         </>
       ) : (

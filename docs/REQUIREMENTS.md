@@ -7,11 +7,11 @@
 | Бір тақырып және reusable components, props, структура | HotelFlow: ортақ Layout, Header, Footer, ListingCard, CatalogTabs, CatalogFilters, CatalogFeedback, CatalogPagination, Home модульдері. |
 | useState, 3–4 интерактивті сценарий | Іздеу, біріккен категория/баға/рейтинг/қонақ/ыңғайлылық сүзгілері, сұрыптау, қала таңдау, тіл ауыстыру. URL күйі useSearchParams арқылы; useState тіл, қала, жүктеу және retry үшін. Кейін useState форма, таңдаулылар мен тақырып үшін. |
 | useEffect, REST, cleanup, localStorage | Mock API, AbortController, таймерді тазарту, тіл сақтау — дайын. |
-| Динамикалық document.title | Басты бет, каталог, карта, таңдаулылар және 404 — дайын; жаңа маршруттарға қосылады. |
+| Динамикалық document.title | Басты бет, каталог, нысанның жеке беті (атауы және қаласы), карта, таңдаулылар және 404 — дайын; жаңа маршруттарға қосылады. |
 | ThemeContext (light/dark, localStorage) | Жоспар: 2-студент, 1-кезең. |
 | AuthContext немесе CartContext/AppContext | Жоспар: 2-студент, 1-кезең AuthContext; 1-студент, 9-кезең FavoritesContext. Қазір LanguageContext бар (қосымша). |
 | BrowserRouter, Routes, NavLink, Link | Дайын. |
-| Dynamic detail useParams | Жоспар: 1-студент, 6-кезең. |
+| Dynamic detail useParams | Commit 06 — дайын: /stays/:id, useParams, жеке REST сұрауы және 404. |
 | Форма маршруты, ProtectedRoute | Жоспар: 2-студент, 2–3-кезең. Демо авторизация, нақты құпиясөз/төлем деректері сұралмайды. |
 | useSearchParams + useNavigate | Каталог: қала, түр, сұрау, баға, рейтинг, қонақ, ыңғайлылық, сорттау және бет URL-да. Басты бетте useNavigate. |
 | Controlled form, onSubmit, inline validation, success/reset | Каталогта controlled сүзгі мен баға диапазонын тексеру дайын. Толық форма: 2-студент, 3-кезең. |
@@ -22,7 +22,7 @@
 | Семантика, alt, label/htmlFor, контраст, мобильді | CSS қолдау, семантикалық landmark пен фокус стилі бар; финалдық браузер, Lighthouse және 360/768/1280 аудиті әлі жасалмаған. |
 | README, чистый код, защита | README және тексеру командалары бар; толық қорғау PDF, слайд, браузер консоль тексерісі финалда. |
 | Бастапқы талап: ≥8 компонент, тест, ≥15 commit, PR, balanced contributions | Автоматты тесттер бар; нақты GitHub commit және PR-ды студенттер жасайды. Кемінде 15 шынайы commit; 10 кезең әр студентке. |
-| Custom hook 2 жерде, advanced pattern | useListings және useLanguage бар, картадағы қайта қолдану және advanced pattern келесі кезеңдерде тексеріледі. |
+| Custom hook 2 жерде, advanced pattern | useApiResource ортақ custom hook каталогта және жеке бетте (useListings және useListing арқылы) қолданылады; useLanguage бірнеше компонентте. Advanced pattern финалға дейін тексеріледі. |
 | Бастапқы талап: ≥5 маршрут, responsive 360/768/1280, Lighthouse ≥90, есеп 4–6 бет және 8–10 слайд | Финалдық міндеттер, толық тексеріс пен құжаттар кейін. |
 
 ## Қорғауға түсіндіру

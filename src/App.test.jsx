@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App.jsx'
 import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
 import { translations, translate } from './i18n/translations.js'
@@ -14,7 +14,12 @@ function apiResponse(items = listings) {
 
 beforeEach(() => {
   localStorage.clear()
-  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => apiResponse()))
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(async url => {
+    if (url === '/api/listings') return apiResponse()
+    const requested = String(url).replace('/api/listings/', '')
+    const item = listings.find(listing => listing.id === requested)
+    return item ? { ok: true, json: async () => ({ item }) } : { ok: false, status: 404 }
+  }))
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -259,5 +264,85 @@ describe('Search, filters and sort UI', () => {
     expect(screen.getByLabelText('Бағасы, ₸ дейін')).toHaveValue('50000')
     expect(screen.getByRole('checkbox', { name: 'Wi-Fi' })).toBeChecked()
     expect(screen.getByLabelText('Сұрыптау')).toHaveValue('priceDesc')
+  })
+})
+
+describe('Dynamic accommodation detail', () => {
+  it('opens the selected listing from its catalog card and restores filters and page', async () => {
+    show('/stays?city=almaty&q=hotel&sort=priceAsc')
+    await screen.findByText('10 орын табылды')
+    const first = screen.getAllByRole('article')[0]
+    const name = within(first).getByRole('heading', { level: 2 }).textContent
+    const imagePath = within(first).getByRole('img').getAttribute('src')
+    const link = within(first).getByRole('link', { name: /толығырақ/ })
+    const path = link.getAttribute('href')
+    await userEvent.click(link)
+    const heading = await screen.findByRole('heading', { name, level: 1 })
+    expect(heading).toBeInTheDocument()
+    expect(screen.getByRole('img')).toHaveAttribute('src', imagePath)
+    expect(fetch).toHaveBeenCalledWith('/api' + path.replace('/stays/', '/listings/'), expect.objectContaining({ signal: expect.any(AbortSignal) }))
+    await userEvent.click(screen.getByRole('link', { name: 'Каталогқа қайту' }))
+    expect(await screen.findByText('10 орын табылды')).toBeInTheDocument()
+    expect(screen.getByLabelText('Орындарды іздеу')).toHaveValue('hotel')
+    expect(screen.getByLabelText('Сұрыптау')).toHaveValue('priceAsc')
+  })
+  it.each(['almaty-hotel-01', 'aktau-cottage-01', 'astana-apartment-01'])('loads direct URL %s with correct data', async id => {
+    const item = listings.find(entry => entry.id === id)
+    show('/stays/' + id)
+    const title = translate('kk', item.nameKey) + ' · ' + translate('kk', `city.${item.cityId}.name`)
+    expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('img')).toHaveAttribute('src', item.image)
+    expect(screen.getByText(translate('kk', item.descriptionKey))).toBeInTheDocument()
+    expect(document.title).toBe(title + ' · HotelFlow')
+    expect(screen.getByRole('link', { name: 'Ұқсас орындарды көру' })).toHaveAttribute('href', `/stays?city=${item.cityId}&type=${item.typeId}`)
+  })
+  it('returns a friendly 404 for a missing listing', async () => {
+    show('/stays/not-a-listing')
+    expect(await screen.findByRole('heading', { name: 'Нысан табылмады', level: 1 })).toBeInTheDocument()
+    expect(document.title).toBe('Нысан табылмады · HotelFlow')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+  it('displays a localized retry state and recovers after API failure', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 503 })
+    show('/stays/almaty-hotel-01')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Нысанды жүктеу мүмкін болмады')
+    await userEvent.click(screen.getByRole('button', { name: 'Қайта жүктеу' }))
+    expect(await screen.findByRole('heading', { name: 'Таңғы шуақ · Алматы', level: 1 })).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByRole('heading', { name: 'Morning Light · Almaty', level: 1 })).toBeInTheDocument()
+    expect(document.title).toBe('Morning Light · Almaty · HotelFlow')
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+  it('rejects an API response for the wrong listing ID', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ item: listings[0] }) })
+    show('/stays/aktau-cottage-01')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+  it('aborts an obsolete detail request on URL change without flashing previous data', async () => {
+    let firstSignal, resolveFirst
+    vi.mocked(fetch).mockImplementationOnce((url, options) => {
+      firstSignal = options.signal
+      return new Promise(resolve => { resolveFirst = resolve })
+    })
+    function GoNext() {
+      const navigate = useNavigate()
+      return <button onClick={() => navigate('/stays/aktau-cottage-01')}>Next listing</button>
+    }
+    render(<MemoryRouter initialEntries={['/stays/almaty-hotel-01']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><GoNext /><App /></MemoryRouter>)
+    expect(screen.getByRole('status')).toHaveTextContent('Нысан жүктелуде')
+    await userEvent.click(screen.getByRole('button', { name: 'Next listing' }))
+    expect(firstSignal.aborted).toBe(true)
+    expect(await screen.findByRole('heading', { name: 'Таңғы шуақ · Ақтау', level: 1 })).toBeInTheDocument()
+    await act(async () => resolveFirst({ ok: true, json: async () => ({ item: listings[0] }) }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Таңғы шуақ · Ақтау')
+  })
+  it('preserves page number on return from a listing', async () => {
+    show('/stays?city=almaty&page=2')
+    await screen.findByText('2 / 3 бет')
+    await userEvent.click(within(screen.getAllByRole('article')[0]).getByRole('link'))
+    await screen.findByRole('heading', { name: 'Нысан туралы' })
+    await userEvent.click(screen.getByRole('link', { name: 'Каталогқа қайту' }))
+    expect(await screen.findByText('2 / 3 бет')).toBeInTheDocument()
   })
 })

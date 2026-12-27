@@ -36,6 +36,18 @@ describe('mock HTTP REST API', () => {
     expect((await res.json()).item.id).toBe('aktau-hotel-01')
     expect((await fetch(base + '/api/listings/missing')).status).toBe(404)
   })
+  it('serves each of the 150 catalog IDs through the detail endpoint', async () => {
+    const { items } = await (await fetch(base + '/api/listings')).json()
+    for (let i = 0; i < items.length; i += 10) {
+      const batch = items.slice(i, i + 10)
+      await Promise.all(batch.map(async expected => {
+        const response = await fetch(base + '/api/listings/' + expected.id)
+        expect(response.status).toBe(200)
+        const { item } = await response.json()
+        expect(item).toEqual(expected)
+      }))
+    }
+  })
   it('returns 400 for invalid filters, 404 for unknown routes, and 405 for POST', async () => {
     expect((await fetch(base + '/api/listings?city=invalid')).status).toBe(400)
     expect((await fetch(base + '/api/unknown')).status).toBe(404)
