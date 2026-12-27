@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -6,7 +6,17 @@ import App from './App.jsx'
 import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
 import { translations, translate } from './i18n/translations.js'
 
-beforeEach(() => localStorage.clear())
+import { listings } from './data/listings.js'
+
+function apiResponse(items = listings) {
+  return { ok: true, json: async () => ({ items, total: items.length }) }
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => apiResponse()))
+})
+afterEach(() => vi.unstubAllGlobals())
 
 function show(path = '/') {
   return render(<MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></MemoryRouter>)
@@ -28,17 +38,17 @@ describe('HotelFlow initial routes', () => {
     show()
     await userEvent.selectOptions(screen.getByLabelText('Қай қалаға барасыз?'), 'aktau')
     await userEvent.click(screen.getByRole('button', { name: 'Орындарды көру' }))
-    expect(screen.getByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Ақтау')
+    expect(await screen.findByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Ақтау')
   })
   it('opens a city from the five destination cards', async () => {
     show()
     await userEvent.click(screen.getByRole('link', { name: /Түркістан/ }))
-    expect(screen.getByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Түркістан')
+    expect(await screen.findByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Түркістан')
   })
   it('passes the chosen accommodation type', async () => {
     show()
     await userEvent.click(screen.getByRole('link', { name: 'Коттедждер бөлімін ашу' }))
-    expect(screen.getByText('Таңдалған түрі:', { exact: true })).toHaveTextContent('Коттедждер')
+    expect(await screen.findByText('Таңдалған түрі:', { exact: true })).toHaveTextContent('Коттедждер')
   })
   it('opens the map preview', async () => {
     show()
@@ -76,7 +86,7 @@ describe('HotelFlow localization', () => {
     expect(screen.getByLabelText('Where are you going?')).toHaveValue('aktau')
     await user.click(screen.getByRole('button', { name: 'Browse stays' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Stays')
-    expect(screen.getByText('Selected city:', { exact: true })).toHaveTextContent('Aktau')
+    expect(await screen.findByText('Selected city:', { exact: true })).toHaveTextContent('Aktau')
   })
   it('remembers language on remount and translates the 404 page', async () => {
     const current = show()
@@ -104,15 +114,15 @@ describe('HotelFlow localization', () => {
 })
 
 describe('Catalog interactions', () => {
-  it('renders all 150 listings in pages of 12', () => {
+  it('renders all 150 listings in pages of 12', async () => {
     show('/stays')
-    expect(screen.getByText('150 орын табылды')).toBeInTheDocument()
+    expect(await screen.findByText('150 орын табылды')).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(12)
     expect(screen.getByText('1 / 13 бет')).toBeInTheDocument()
   })
   it('combines city and type navigation', async () => {
     show('/stays?city=astana')
-    expect(screen.getByText('30 орын табылды')).toBeInTheDocument()
+    expect(await screen.findByText('30 орын табылды')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Пәтерлер' }))
     expect(screen.getByText('10 орын табылды')).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(10)
@@ -120,6 +130,7 @@ describe('Catalog interactions', () => {
   })
   it('moves to the next page and shows only remaining results on the last page', async () => {
     const view = show('/stays?city=shymkent')
+    await screen.findByText('30 орын табылды')
     const firstTitle = screen.getAllByRole('heading', { level: 2 })[0].textContent
     await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
     expect(screen.getByText('2 / 3 бет')).toBeInTheDocument()
@@ -132,10 +143,64 @@ describe('Catalog interactions', () => {
   it('translates resident catalog content without losing selection', async () => {
     show('/stays?city=turkistan&type=hotel')
     await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
-    expect(screen.getByText('10 stays found')).toBeInTheDocument()
-    expect(screen.getByText('Selected city:', { exact: true })).toHaveTextContent('Turkistan')
+    expect(await screen.findByText('10 stays found')).toBeInTheDocument()
+    expect(await screen.findByText('Selected city:', { exact: true })).toHaveTextContent('Turkistan')
     expect(screen.getAllByRole('article')).toHaveLength(10)
     expect(screen.getAllByText('/ night')).toHaveLength(10)
-    expect(screen.getByText(/listings, prices, ratings and locations are fictional/)).toBeInTheDocument()
+    expect(screen.getByText('Demo catalog · Sample prices')).toBeInTheDocument()
+  })
+})
+
+describe('REST catalog states', () => {
+  it('shows loading while the request is unresolved, then displays results', async () => {
+    let resolveRequest
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise(resolve => { resolveRequest = resolve }))
+    show('/stays')
+    expect(screen.getByRole('status')).toHaveTextContent('Орындар жүктелуде')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith('/api/listings', expect.objectContaining({ signal: expect.any(AbortSignal) }))
+    resolveRequest(apiResponse())
+    expect(await screen.findByText('150 орын табылды')).toBeInTheDocument()
+  })
+  it('shows the API error and retries successfully', async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('Network unavailable'))
+    show('/stays')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Орындарды жүктеу мүмкін болмады')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Қайта жүктеу' }))
+    expect(await screen.findByText('150 орын табылды')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+  it('shows the empty state for a valid empty API response', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(apiResponse([]))
+    show('/stays')
+    expect(await screen.findByRole('heading', { name: 'Орын табылмады' })).toBeInTheDocument()
+    expect(screen.getByText('0 орын табылды')).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+  it('aborts a pending request when the page is unmounted', () => {
+    let requestSignal
+    vi.mocked(fetch).mockImplementationOnce((url, options) => {
+      requestSignal = options.signal
+      return new Promise(() => {})
+    })
+    const view = show('/stays')
+    expect(requestSignal.aborted).toBe(false)
+    view.unmount()
+    expect(requestSignal.aborted).toBe(true)
+  })
+  it('rejects malformed API data instead of falling back to fixtures', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ items: [{}], total: 1 }) })
+    show('/stays')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+  it('keeps the same fetched data while changing language and city filter', async () => {
+    show('/stays')
+    await screen.findByText('150 орын табылды')
+    await userEvent.click(screen.getByRole('link', { name: 'Ақтау' }))
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByText('30 stays found')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })

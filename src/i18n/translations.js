@@ -15,7 +15,7 @@ const rows = {
   'nav.stays': ['Тұратын орындар', 'Жильё', 'Stays'],
   'nav.map': ['Карта', 'Карта', 'Map'],
   'nav.favorites': ['Таңдаулылар', 'Избранное', 'Favorites'],
-  'footer.text': ['Қазақстан · Оқу жобасы', 'Казахстан · Учебный проект', 'Kazakhstan · Educational project'],
+  'footer.text': ['Қазақстан · Демо жоба', 'Казахстан · Демо-проект', 'Kazakhstan · Demo project'],
   'home.eyebrow': ['Қазақстан бойынша саяхат', 'Путешествия по Казахстану', 'Travel across Kazakhstan'],
   'home.title1': ['Жолға шық.', 'В путь.', 'Explore.'],
   'home.title2': ['Өз орныңды', 'Найди своё', 'Find your'],
@@ -61,7 +61,6 @@ const rows = {
   'favorites.preview': ['Ұнаған орындарды сақтау функциясы кейін қосылады.', 'Сохранение понравившихся вариантов жилья будет добавлено позже.', 'Saving your favorite places will be available later.'],
 
   'catalog.subtitle': ['Қонақүйлер, коттедждер және пәтерлерді қала бойынша қараңыз.', 'Просматривайте отели, коттеджи и квартиры по городам.', 'Browse hotels, cottages and apartments by city.'],
-  'catalog.demoNotice': ['Оқу каталогы: нысандар, бағалар, рейтингтер мен орналасулар ойдан құрастырылған. Суреттер — ЖИ иллюстрациялары.', 'Учебный каталог: объекты, цены, рейтинги и расположения вымышлены. Изображения — ИИ-иллюстрации.', 'Demo catalog: listings, prices, ratings and locations are fictional. Images are AI illustrations.'],
   'catalog.cityFilter': ['Қала бойынша', 'По городу', 'By city'],
   'catalog.typeFilter': ['Тұратын орын түрі', 'Тип жилья', 'Accommodation type'],
   'catalog.allTypes': ['Барлық түрлер', 'Все типы', 'All types'],
@@ -134,13 +133,17 @@ const rows = {
   'listing.rating': ['Үлгі рейтинг: {value}', 'Пример рейтинга: {value}', 'Demo rating: {value}'],
   'listing.imageAlt': ['{type} — үлгі иллюстрация', '{type} — пример иллюстрации', '{type} — sample illustration'],
   'listing.imageLabel': ['Үлгі сурет', 'Пример фото', 'Sample image'],
+  'catalog.demoLabel': ['Демо каталог · Үлгі бағалар', 'Демо-каталог · Примеры цен', 'Demo catalog · Sample prices'],
+  'catalog.loading': ['Орындар жүктелуде…', 'Загружаем жильё…', 'Loading stays…'],
+  'catalog.error': ['Орындарды жүктеу мүмкін болмады', 'Не удалось загрузить жильё', 'Could not load stays'],
+  'catalog.errorDescription': ['Сервер қосулы екенін тексеріп, қайта көріңіз.', 'Проверьте, запущен ли сервер, и попробуйте снова.', 'Check that the server is running and try again.'],
+  'catalog.retry': ['Қайта жүктеу', 'Повторить', 'Try again'],
   'catalog.selectedCity': ['Таңдалған қала:', 'Выбранный город:', 'Selected city:'],
   'catalog.selectedType': ['Таңдалған түрі:', 'Выбранный тип:', 'Selected type:'],
   'catalog.preview': ['Каталог пен нақты сүзгілеу келесі кезеңдерде қосылады.', 'Каталог и фильтры будут добавлены на следующих этапах.', 'The catalog and filters will be added in upcoming stages.'],
   'common.backHome': ['Басты бетке қайту', 'На главную', 'Back to home'],
   'notFound.title': ['Бет табылмады', 'Страница не найдена', 'Page not found'],
   'notFound.description': ['Бұл мекенжай бойынша бет жоқ.', 'По этому адресу нет страницы.', 'There is no page at this address.'],
-  'home.demo': ['HotelFlow — оқу жобасы. Нақты брондау мен төлем қарастырылмаған.', 'HotelFlow — учебный проект. Реальное бронирование и оплата не предусмотрены.', 'HotelFlow is an educational project. Real bookings and payments are not available.'],
 }
 
 export const translations = Object.fromEntries(

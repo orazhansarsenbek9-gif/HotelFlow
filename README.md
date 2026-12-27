@@ -105,3 +105,30 @@ git add .
 git commit -m "Give each demo listing a unique matching image"
 git push
 ```
+
+## 04 — Mock REST API
+
+`npm run dev` (немесе `npm start`) бірден екі процесті іске қосады: Vite интерфейсін және локалдық HTTP mock серверін (әдепкі порт 3002). API нақты қонақүй жүйесіне қосылмайды және ешқандай нақты брондау не төлем жасамайды. React каталогын ашқан кезде деректер `fetch('/api/listings')` арқылы алынады. Vite API сұрауларын жергілікті серверге жібереді.
+
+| HTTP | Endpoint | Нәтиже |
+|---|---|---|
+| GET | /api/health | API күйі |
+| GET | /api/listings | 150 үлгі нысан |
+| GET | /api/listings?city=almaty&type=hotel | 10 Алматы қонақүйі |
+| GET | /api/listings/aktau-hotel-01 | Бір нысан |
+| GET | /api/listings/missing | 404 |
+
+- `src/api/listingsApi.js`: fetch, response validation.
+- `src/hooks/useListings.js`: loading, success, error, retry, 10-second timeout and AbortController cleanup.
+- `CatalogFeedback.jsx`: жүктелу, қате және бос күй, үш тілде.
+- `npm run api`: серверді бөлек іске қосу. `npm run dev:client`: интерфейсті бөлек іске қосу.
+- Қате күйін қолмен тексеру: екі терминалда API мен UI-ды бөлек бастаңыз, API терминалында Ctrl+C басыңыз, каталогты қайта ашыңыз; API-ды қосып, «Қайта жүктеу» басыңыз.
+- Порт 3002 бос болмаса, PowerShell: `$env:HOTEL_API_PORT=3003; npm run dev`.
+- `npm run build` — өндірістік бандл; `npm run preview` — бандл мен mock API-ды бірге іске қосу.
+- Қарапайым демо белгісі қалдырылды, ұзын ескертулер алынды.
+
+```powershell
+git add .
+git commit -m "Integrate mock REST API with loading error and retry states"
+git push
+```

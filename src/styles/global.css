@@ -38,9 +38,8 @@ h2 { font-size: 24px; letter-spacing: -.5px; margin: 0 0 18px; }
 .type-card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
 .type-icon { display: grid; place-items: center; width: 46px; height: 46px; background: #e5eee8; color: var(--accent); border-radius: 12px; }
 .type-card h3 { margin: 16px 0 8px; font-size: 18px; }
-.type-card p, .plain-page p, .demo-note { color: var(--muted); line-height: 1.6; }
+.type-card p, .plain-page p { color: var(--muted); line-height: 1.6; }
 .type-card p { margin: 0; }
-.demo-note { margin: 28px 0 0; font-size: 14px; }
 .plain-page { max-width: 720px; padding: 36px 0; }
 .plain-page h1 { font-size: clamp(30px, 5vw, 46px); }
 .site-footer { border-top: 1px solid var(--border); }
@@ -156,7 +155,6 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
 /* Commit 03 — accommodation catalog */
 .catalog-heading h1 { font-size: clamp(30px,4.5vw,48px); margin: 6px 0 9px; letter-spacing: -1.4px; }
 .catalog-heading p { color: var(--muted); margin: 0; line-height: 1.6; }
-.catalog-demo { background: #f1ece0; color: #50442e; border: 1px solid #e2d8bd; border-radius: 12px; margin: 20px 0; padding: 13px 16px; font-size: 14px; line-height: 1.5; }
 .catalog-navigation { display: grid; gap: 11px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 15px; }
 .catalog-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
 .catalog-tabs a { padding: 8px 13px; border: 1px solid var(--border); border-radius: 20px; font-size: 14px; }
@@ -187,3 +185,14 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
 .catalog-pagination [aria-disabled="true"] { color: #68736d; background: #eeeee8; }
 @media (max-width: 900px) { .listing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .listing-grid { grid-template-columns: 1fr; } .catalog-navigation { padding: 12px; } .catalog-pagination { gap: 6px; } .catalog-pagination > * { padding: 8px 9px; } }
+
+/* Commit 04 — catalog API states */
+.catalog-heading { margin-bottom: 20px; }
+.catalog-demo-label { display: inline-block; font-size: 12px; color: var(--muted); white-space: normal; margin-left: 8px; }
+.catalog-feedback { min-height: 265px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; margin-top: 20px; padding: 28px 20px; background: white; border: 1px solid var(--border); border-radius: 15px; color: var(--accent); }
+.catalog-feedback h2 { font-size: 20px; color: #20332f; margin: 0; }
+.catalog-feedback p { margin: 6px 0; color: var(--muted); line-height: 1.5; }
+.catalog-feedback button { border: 0; }
+.loading-spinner { animation: catalog-spin 900ms linear infinite; }
+@keyframes catalog-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }

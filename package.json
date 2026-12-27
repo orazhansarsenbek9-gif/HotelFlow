@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "start": "vite",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "node scripts/dev.mjs preview",
     "test": "vitest run",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "api": "node server/start.mjs",
+    "dev:client": "vite"
   },
   "dependencies": {
     "react": "18.3.1",
