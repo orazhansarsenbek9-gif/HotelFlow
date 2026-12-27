@@ -3,7 +3,7 @@ import { TextEncoder } from 'node:util'
 import { ACCOUNT_STORAGE_KEY } from './features/auth/localAccounts.js'
 import { BOOKINGS_STORAGE_KEY } from './features/booking/bookingHistory.js'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, within, act } from '@testing-library/react'
+import { render, screen, within, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App.jsx'
@@ -645,7 +645,7 @@ describe('protected profile pages', () => {
     await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
-    expect(document.title).toBe('Жеке кабинет · HotelFlow')
+    await waitFor(() => expect(document.title).toBe('Жеке кабинет · HotelFlow'))
   })
   it('redirects signed-in visitors away from login and shows saved counts', async () => {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
@@ -673,7 +673,7 @@ describe('demo booking form', () => {
     await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('form', { name: 'Брондау деректері' })).toBeInTheDocument()
-    expect(document.title).toBe('Брондау · HotelFlow')
+    await waitFor(() => expect(document.title).toBe('Брондау · HotelFlow'))
   })
   it('validates inline, clears corrected errors, accepts demo and resets', async () => {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
@@ -831,5 +831,55 @@ describe('local booking history', () => {
     localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify([{ id: 'other-id', ownerId: 'someone-else', listingId: 'almaty-hotel-01', arrival: '2027-01-01', departure: '2027-01-02', nights: 1, nightlyRate: 10000, total: 10000, guests: 1, status: 'confirmed' }]))
     show('/profile')
     expect(screen.getByText('Әзірге брондаулар жоқ.')).toBeInTheDocument()
+  })
+})
+
+describe('owner management panel', () => {
+  it('redirects guest and denies traveler access', async () => {
+    const guest = show('/admin')
+    expect(await screen.findByRole('heading', { name: 'HotelFlow жүйесіне кіру' })).toBeInTheDocument()
+    guest.unmount()
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
+    show('/admin')
+    expect(screen.getByRole('heading', { name: 'Қолжетімділік шектелген' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Нысандар' })).not.toBeInTheDocument()
+  })
+  it('rejects a role in session that differs from account role', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'owner' }))
+    show('/admin')
+    expect(await screen.findByRole('heading', { name: 'HotelFlow жүйесіне кіру' })).toBeInTheDocument()
+  })
+  it('registers an owner and opens the panel from profile', async () => {
+    show('/register')
+    await enterCredentials('practice-owner', 'Fictional!72')
+    await userEvent.type(screen.getByLabelText('Құпиясөзді қайталаңыз'), 'Fictional!72')
+    await userEvent.selectOptions(screen.getByLabelText('Аккаунт түрі'), 'owner')
+    await userEvent.click(screen.getByRole('button', { name: 'Тіркелу' }))
+    expect(await screen.findByRole('heading', { name: 'practice-owner' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)).role).toBe('owner')
+    await userEvent.click(screen.getByRole('link', { name: 'Басқару панелі' }))
+    expect(await screen.findByRole('heading', { name: 'Басқару панелі' })).toBeInTheDocument()
+    expect(await screen.findByText('Нәтиже саны: 150')).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Қала'), 'almaty')
+    await userEvent.selectOptions(screen.getByLabelText('Нысан түрі'), 'hotel')
+    expect(screen.getByText('Нәтиже саны: 10')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Нысанды іздеу'), 'almaty-hotel-01')
+    expect(screen.getByText('Нәтиже саны: 1')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+  })
+  it('shows anonymized booking records to owner and cancels local request', async () => {
+    localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify([{ ...fixtureAccount, role: 'owner' }]))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'owner' }))
+    localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify([{ id: 'other-id', ownerId: 'another-user', listingId: 'almaty-hotel-01', arrival: '2027-01-01', departure: '2027-01-02', nights: 1, nightlyRate: 10000, total: 10000, guests: 1, status: 'confirmed' }]))
+    show('/admin')
+    await userEvent.click(await screen.findByRole('button', { name: 'Брондау тарихы' }))
+    expect(await within(await screen.findByRole('article')).findByText('Белсенді')).toBeInTheDocument()
+    expect(screen.queryByText('another-user')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Брондаудан бас тарту' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Иә, бас тарту' }))
+    expect(within(screen.getByRole('article')).getByText('Бас тартылды')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(BOOKINGS_STORAGE_KEY))[0].status).toBe('cancelled')
+    await userEvent.selectOptions(screen.getByLabelText('Өтінім күйі'), 'confirmed')
+    expect(screen.getByText('Нәтиже табылмады.')).toBeInTheDocument()
   })
 })

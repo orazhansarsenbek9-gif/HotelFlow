@@ -107,3 +107,10 @@ Vitest құрамында selector, API contract, data, state unit-тестте�
 - Брондау сақтау, профиль тарихы, басқа аккаунтты көрсетпеу, бас тарту, түндерді босату, corrupted storage.
 - Browser script жаңа login және history journey-ге бейімделді. Chromium бинарі жоқ, осы кезеңнің браузер аудиті орындалмады.
 - Нақты серверлік авторизация, төлем не брондау жоқ; ескі ортақ логиндер орнына жаңа оқу аккаунты тіркеледі.
+
+## Commit 17 қосымша тексерісі
+
+- 131/131 Vitest, lint/build сәтті.
+- Guest redirect, traveler denial, session/account role mismatch, owner registration және профильден басқару, city/type/query, admin booking status filtering және cancel, статистиканың тек белсенді өтінімдерді есептеуі.
+- Бұрынғы 124 тест сақталды. Browser script 78 viewport / 28 axe scan және owner panel journey үшін жаңартылды; Chromium бұл ортада қолжетімсіз, аудит орындалмады.
+- Admin дерегі — браузердегі оқу дерегі; нақты ұйымдағы иесінің құқығы мен серверлік авторизация емес.

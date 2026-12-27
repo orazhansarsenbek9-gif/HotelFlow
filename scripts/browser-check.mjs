@@ -35,7 +35,7 @@ const testUsername = 'browser-check'
 const testPassword = 'BrowserFixture!42'
 const testSalt = '00112233445566778899aabbccddeeff'
 const testAccount = { username: testUsername, salt: testSalt, verifier: pbkdf2Sync(testPassword, Buffer.from(testSalt, 'hex'), 210000, 32, 'sha256').toString('hex') }
-const seedAccount = () => page.evaluate(account => localStorage.setItem('hotelflow.accounts.v2', JSON.stringify([account])), testAccount)
+const seedAccount = () => page.evaluate(account => localStorage.setItem('hotelflow.accounts.v2', JSON.stringify([{ ...account, role: 'traveler' }, { ...account, username: 'browser-owner', role: 'owner' }])), testAccount)
 
 try {
   await page.goto(base)
@@ -44,21 +44,23 @@ try {
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
     compareIds: ['almaty-hotel-01', 'astana-hotel-01', 'aktau-hotel-01', 'turkistan-hotel-01'],
   })))
-  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/login', '/register', '/profile', '/booking/almaty-hotel-01', '/notfound']
+  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/login', '/register', '/profile', '/admin', '/booking/almaty-hotel-01', '/notfound']
   let a11yChecks = 0
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
-      if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) {
+      if (path === '/login' || path === '/register' || path === '/profile' || path === '/admin' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
+          if (path === '/admin') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-owner', role: 'owner' }))
+          else if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
           else localStorage.removeItem('hotelflow.session.v2')
         }, path)
       }
       await page.goto(base + path)
       await page.locator('h1').waitFor()
       if (path.startsWith('/booking/')) await page.locator('.booking-form').waitFor()
-      if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
+      if (path === '/admin') await page.locator('.admin-listing').first().waitFor()
+      if (path === '/login' || path === '/register' || path === '/profile' || path === '/admin' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()
@@ -169,6 +171,17 @@ try {
   await page.getByRole('button', { name: 'Cancel booking', exact: true }).click()
   await page.getByRole('button', { name: 'Yes, cancel' }).click()
   await page.getByText('Cancelled', { exact: true }).waitFor()
+  await page.goto(base + '/admin')
+  await page.getByRole('heading', { name: 'Access restricted' }).waitFor()
+  await page.evaluate(() => localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-owner', role: 'owner' })))
+  await page.reload()
+  await page.getByRole('heading', { name: 'Admin panel' }).waitFor()
+  await page.locator('.admin-listing').first().waitFor()
+  await page.getByLabel('City', { exact: true }).selectOption('almaty')
+  await page.getByLabel('Property type').selectOption('hotel')
+  await page.getByText('Results: 10', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Booking history' }).click()
+  await page.locator('.admin-booking .history-badge.cancelled').waitFor()
   await page.getByLabel('Website language').selectOption('kk')
   await page.evaluate(() => localStorage.setItem('hotelflow.favorites.v1', JSON.stringify({
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
@@ -177,16 +190,18 @@ try {
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
-      if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) {
+      if (path === '/login' || path === '/register' || path === '/profile' || path === '/admin' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
+          if (path === '/admin') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-owner', role: 'owner' }))
+          else if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
           else localStorage.removeItem('hotelflow.session.v2')
         }, path)
       }
       await page.goto(base + path)
       await page.locator('h1').waitFor()
       if (path.startsWith('/booking/')) await page.locator('.booking-form').waitFor()
-      if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
+      if (path === '/admin') await page.locator('.admin-listing').first().waitFor()
+      if (path === '/login' || path === '/register' || path === '/profile' || path === '/admin' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()

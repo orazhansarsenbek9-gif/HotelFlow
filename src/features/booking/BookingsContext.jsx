@@ -26,8 +26,12 @@ export function BookingsProvider({ children }) {
     if (!user) return
     commit(rowsRef.current.map(row => row.id === id && row.ownerId === user.id && row.status === 'confirmed' ? { ...row, status: 'cancelled' } : row))
   }, [user, commit])
+  const ownerCancel = useCallback(id => {
+    if (user?.role !== 'owner') return
+    commit(rowsRef.current.map(row => row.id === id && row.status === 'confirmed' ? { ...row, status: 'cancelled' } : row))
+  }, [user, commit])
   useEffect(() => { try { localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(rows)) } catch { /* in-memory fallback */ } }, [rows])
-  const value = useMemo(() => ({ history: rows.filter(row => row.ownerId === user?.id), add, cancel, occupiedFor: listingId => reservedNights(rows, listingId) }), [rows, user, add, cancel])
+  const value = useMemo(() => ({ history: rows.filter(row => row.ownerId === user?.id), add, cancel, adminBookings: user?.role === 'owner' ? rows.map(({ id, listingId, arrival, departure, nights, guests, total, status }) => ({ id, listingId, arrival, departure, nights, guests, total, status })) : [], ownerCancel, occupiedFor: listingId => reservedNights(rows, listingId) }), [rows, user, add, cancel, ownerCancel])
   return <BookingsContext.Provider value={value}>{children}</BookingsContext.Provider>
 }
 export function useBookings() {

@@ -14,6 +14,8 @@ import { FavoritesProvider } from './features/favorites/FavoritesContext.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import BookingPage from './pages/BookingPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import OwnerRoute from './components/OwnerRoute.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
@@ -37,6 +39,7 @@ export default function App() {
                 <Route element={<ProtectedRoute />}>
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="booking/:id" element={<BookingPage />} />
+                  <Route element={<OwnerRoute />}><Route path="admin" element={<AdminPage />} /></Route>
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>

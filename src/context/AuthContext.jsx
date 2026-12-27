@@ -3,14 +3,15 @@ import { ACCOUNT_STORAGE_KEY, createAccount, readAccounts, validUsername, validP
 
 export const AUTH_STORAGE_KEY = 'hotelflow.session.v2'
 const AuthContext = createContext(null)
-const asUser = username => ({ id: username, role: 'traveler' })
+const asUser = account => ({ id: account.username, role: account.role ?? 'traveler' })
 function loadAccounts() {
   try { return readAccounts(localStorage.getItem(ACCOUNT_STORAGE_KEY)) } catch { return [] }
 }
 function initialUser(accounts) {
   try {
     const stored = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null')
-    return stored?.role === 'traveler' && accounts.some(account => account.username === stored.id) ? asUser(stored.id) : null
+    const account = accounts.find(item => item.username === stored?.id)
+    return account && stored?.role === account.role ? asUser(account) : null
   } catch { return null }
 }
 
@@ -23,21 +24,21 @@ export function AuthProvider({ children }) {
     const account = accountsRef.current.find(item => item.username === username)
     try {
       if (!await verifyAccount(account, password)) return 'auth.invalidCredentials'
-      setUser(asUser(username))
+      setUser(asUser(account))
       return null
     } catch { return 'auth.cryptoUnavailable' }
   }, [])
-  const register = useCallback(async (username, password) => {
-    if (!validUsername(username) || !validPassword(password)) return 'auth.invalidRegistration'
+  const register = useCallback(async (username, password, role = 'traveler') => {
+    if (!['traveler', 'owner'].includes(role) || !validUsername(username) || !validPassword(password)) return 'auth.invalidRegistration'
     if (accountsRef.current.some(item => item.username === username)) return 'auth.duplicate'
     if (accountsRef.current.length >= 50) return 'auth.accountLimit'
     try {
-      const account = await createAccount(username, password)
+      const account = await createAccount(username, password, role)
       if (accountsRef.current.some(item => item.username === username)) return 'auth.duplicate'
       if (accountsRef.current.length >= 50) return 'auth.accountLimit'
       accountsRef.current = [...accountsRef.current, account]
       setAccounts(accountsRef.current)
-      setUser(asUser(username))
+      setUser(asUser(account))
       return null
     } catch { return 'auth.cryptoUnavailable' }
   }, [])
