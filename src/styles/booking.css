@@ -63,3 +63,20 @@
 .booking-price-total { border-top: 1px solid var(--border); padding-top: 12px; color: var(--accent); font-size: 20px; font-weight: 700; }
 .booking-price p { font-size: 13px; }
 .auth-fixture strong { overflow-wrap: anywhere; }
+.booking-history { display: grid; gap: 14px; }
+.booking-history h2 { margin: 0; }
+.history-empty { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.history-empty svg { flex-shrink: 0; }
+.history-list { display: grid; gap: 14px; }
+.history-card { display: grid; grid-template-columns: 160px minmax(0,1fr); align-items: start; gap: 18px; padding: 18px; }
+.history-card > img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
+.history-details { display: grid; gap: 8px; min-width: 0; }
+.history-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.history-heading h3 { margin: 0; font-size: 18px; }
+.history-badge { font-size: 13px; font-weight: 650; padding: 5px 9px; border-radius: 6px; background: var(--surface-selected); color: var(--accent); }
+.history-badge.cancelled { background: var(--surface-subtle); color: var(--muted); }
+.history-details p { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.history-cancel { justify-self: start; }
+.history-confirm { display: grid; gap: 8px; }
+.history-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 520px) { .history-card { grid-template-columns: 1fr; } .history-card > img { aspect-ratio: 16/9; } }

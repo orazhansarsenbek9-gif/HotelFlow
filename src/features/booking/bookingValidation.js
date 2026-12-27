@@ -4,7 +4,7 @@ export { isCalendarDate, localDateString } from './dateHelpers.js'
 
 export const emptyBooking = () => ({ name: '', email: '', arrival: '', departure: '', guests: '1', accepted: false })
 
-export function validateBooking(values, capacity, today = localDateString(), listingId) {
+export function validateBooking(values, capacity, today = localDateString(), listingId, occupied) {
   const errors = {}
   if (values.name.trim().length < 2 || values.name.length > 60) errors.name = 'booking.errorName'
   // Reserved example domains keep this a purely fictional test form.
@@ -14,7 +14,7 @@ export function validateBooking(values, capacity, today = localDateString(), lis
   if (listingId && !errors.arrival && !errors.departure) {
     if (values.arrival >= bookingEnd(today)) errors.arrival = 'booking.errorWindow'
     else {
-      const problem = availabilityError(listingId, values.arrival, values.departure, today)
+      const problem = availabilityError(listingId, values.arrival, values.departure, today, occupied)
       if (problem) errors.departure = problem
     }
   }

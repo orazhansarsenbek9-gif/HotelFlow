@@ -1,4 +1,5 @@
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { BookingsProvider } from './features/booking/BookingsContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
 import { Route, Routes } from 'react-router-dom'
@@ -21,6 +22,7 @@ export default function App() {
     <LanguageProvider>
       <ThemeProvider>
         <AuthProvider>
+          <BookingsProvider>
           <FavoritesProvider>
             <Routes>
               <Route element={<Layout />}>
@@ -40,6 +42,7 @@ export default function App() {
               </Route>
             </Routes>
           </FavoritesProvider>
+          </BookingsProvider>
         </AuthProvider>
       </ThemeProvider>
     </LanguageProvider>

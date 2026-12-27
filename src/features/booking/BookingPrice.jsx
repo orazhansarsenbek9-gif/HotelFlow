@@ -2,9 +2,9 @@ import { useLanguage } from '../../i18n/LanguageContext.jsx'
 import { formatListingPrice } from '../detail/listingFormatting.js'
 import { calculateBookingPrice } from './bookingPrice.js'
 
-export default function BookingPrice({ listing, arrival, departure, today }) {
+export default function BookingPrice({ listing, arrival, departure, today, occupied, savedQuote }) {
   const { language, t } = useLanguage()
-  const quote = calculateBookingPrice(listing, arrival, departure, today)
+  const quote = savedQuote || calculateBookingPrice(listing, arrival, departure, today, occupied)
   const money = amount => formatListingPrice(amount, language) + ' ₸'
   return <section className="booking-price" aria-labelledby="booking-price-heading">
     <h3 id="booking-price-heading">{t('booking.priceTitle')}</h3>

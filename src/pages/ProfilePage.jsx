@@ -1,3 +1,4 @@
+import BookingHistory from '../features/booking/BookingHistory.jsx'
 import { Heart, Scale, UserRound, LogOut, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -13,7 +14,7 @@ export default function ProfilePage() {
       <h1>{t('auth.profile')}</h1>
       <div className="account-panel profile-identity">
         <div className="account-icon"><UserRound size={30} aria-hidden="true" /></div>
-        <div><h2>{user.id === 'demo-traveler' ? t('auth.travelerName') : user.id}</h2><p>{t('auth.travelerRole')}</p></div>
+        <div><h2>{user.id}</h2><p>{t('auth.travelerRole')}</p></div>
         <button type="button" className="account-secondary" onClick={logout}><LogOut size={18} aria-hidden="true" />{t('auth.demoLogout')}</button>
       </div>
       <div className="profile-links">
@@ -28,6 +29,7 @@ export default function ProfilePage() {
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
+      <BookingHistory />
       <Link to="/stays" className="account-primary">{t('auth.continueBrowsing')}<ArrowRight size={18} aria-hidden="true" /></Link>
     </section>
   )

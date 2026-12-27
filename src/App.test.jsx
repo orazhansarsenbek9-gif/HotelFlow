@@ -1,3 +1,7 @@
+import { webcrypto, pbkdf2Sync } from 'node:crypto'
+import { TextEncoder } from 'node:util'
+import { ACCOUNT_STORAGE_KEY } from './features/auth/localAccounts.js'
+import { BOOKINGS_STORAGE_KEY } from './features/booking/bookingHistory.js'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -19,8 +23,21 @@ function apiResponse(items = listings) {
   return { ok: true, json: async () => ({ items, total: items.length }) }
 }
 
+const fixtureUsername = 'classroom-user'
+const fixturePassword = 'PracticePass!42'
+const fixtureSalt = '00112233445566778899aabbccddeeff'
+const fixtureAccount = { username: fixtureUsername, salt: fixtureSalt, verifier: pbkdf2Sync(fixturePassword, Buffer.from(fixtureSalt, 'hex'), 210000, 32, 'sha256').toString('hex') }
+async function enterCredentials(username = fixtureUsername, password = fixturePassword, language = 'kk') {
+  await userEvent.clear(screen.getByLabelText(language === 'en' ? 'Username' : 'Логин'))
+  await userEvent.type(screen.getByLabelText(language === 'en' ? 'Username' : 'Логин'), username)
+  await userEvent.clear(screen.getByLabelText(language === 'en' ? 'Password' : 'Құпиясөз'))
+  await userEvent.type(screen.getByLabelText(language === 'en' ? 'Password' : 'Құпиясөз'), password)
+}
 beforeEach(() => {
   localStorage.clear()
+  localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify([fixtureAccount]))
+  vi.stubGlobal('crypto', webcrypto)
+  vi.stubGlobal('TextEncoder', TextEncoder)
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', vi.fn().mockImplementation(async url => {
     if (url === '/api/listings') return apiResponse()
@@ -588,10 +605,10 @@ describe('theme and demo session contexts', () => {
   it('creates a fictional session, restores it and clears it on logout', async () => {
     const first = show('/')
     await userEvent.click(screen.getByRole('link', { name: 'Кіру' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY))).toEqual({ id: 'demo-traveler', role: 'traveler' })
+    expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY))).toEqual({ id: fixtureUsername, role: 'traveler' })
     first.unmount()
     show('/profile')
     await userEvent.click(screen.getByRole('button', { name: 'Шығу' }))
@@ -600,7 +617,7 @@ describe('theme and demo session contexts', () => {
   })
   it('recovers invalid theme and rejects a forged or malformed session', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'invalid')
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'admin', password: 'not-real' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'admin', password: 'not-real' }))
     show('/')
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
     expect(screen.getByRole('link', { name: 'Кіру' })).toBeInTheDocument()
@@ -612,9 +629,9 @@ describe('theme and demo session contexts', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     show('/')
     await userEvent.click(screen.getByRole('link', { name: 'Sign in' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Fill sample' }))
+    await enterCredentials(fixtureUsername, fixturePassword, 'en')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
     expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual(['almaty-hotel-01'])
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
@@ -625,13 +642,13 @@ describe('protected profile pages', () => {
   it('redirects a guest to sign in and restores the requested profile', async () => {
     show('/profile?view=saved')
     expect(await screen.findByRole('heading', { name: 'HotelFlow жүйесіне кіру' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
     expect(document.title).toBe('Жеке кабинет · HotelFlow')
   })
   it('redirects signed-in visitors away from login and shows saved counts', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ favoriteIds: ['almaty-hotel-01'], compareIds: ['almaty-hotel-01', 'astana-hotel-01'] }))
     show('/login')
     expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
@@ -653,13 +670,13 @@ describe('demo booking form', () => {
     show('/stays/almaty-hotel-01')
     await userEvent.click(await screen.findByRole('link', { name: 'Брондау' }))
     expect(await screen.findByRole('heading', { name: 'HotelFlow жүйесіне кіру' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('form', { name: 'Брондау деректері' })).toBeInTheDocument()
     expect(document.title).toBe('Брондау · HotelFlow')
   })
   it('validates inline, clears corrected errors, accepts demo and resets', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
     show('/booking/almaty-hotel-01')
     const form = await screen.findByRole('form')
     await userEvent.click(within(form).getByRole('button', { name: 'Брондауды растау' }))
@@ -676,7 +693,7 @@ describe('demo booking form', () => {
     await userEvent.selectOptions(within(form).getByLabelText('Қонақ саны'), '2')
     await userEvent.click(within(form).getByRole('checkbox'))
     await userEvent.click(within(form).getByRole('button', { name: 'Брондауды растау' }))
-    expect(within(form).getByRole('status')).toHaveTextContent('Өтінім сәтті тексерілді')
+    expect(within(form).getByRole('status')).toHaveTextContent('Өтінім сәтті сақталды')
     expect(Object.values(localStorage).join(' ')).not.toContain('traveler@example.com')
     await userEvent.click(within(form).getByRole('button', { name: 'Тазарту' }))
     expect(within(form).getByLabelText('Үлгі аты')).toHaveValue('')
@@ -684,7 +701,7 @@ describe('demo booking form', () => {
     expect(within(form).queryByRole('status')).not.toBeInTheDocument()
   })
   it('localizes the booking form and handles missing listings', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
     const first = show('/booking/almaty-hotel-01')
     await screen.findByRole('form')
     await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
@@ -700,7 +717,7 @@ describe('demo booking form', () => {
 
 describe('demo availability calendar', () => {
   it('shows blocked nights, selects a valid range and rejects crossing a blocked night', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
     show('/booking/almaty-hotel-01')
     const calendar = await screen.findByRole('region', { name: 'Бос күндер күнтізбесі' })
     await userEvent.click(within(calendar).getByRole('button', { name: 'Келесі ай' }))
@@ -722,7 +739,7 @@ describe('demo availability calendar', () => {
     expect(findDay(blockedDay)).toHaveAttribute('aria-pressed', 'true')
   })
   it('rejects a blocked night typed into the native date fields', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
     show('/booking/almaty-hotel-01')
     const form = await screen.findByRole('form')
     let day = localDateString()
@@ -739,43 +756,80 @@ describe('demo availability calendar', () => {
 })
 
 
-describe('practice login and registration', () => {
-  it('rejects wrong password and accepts the sample', async () => {
+describe('local login and registration', () => {
+  it('rejects wrong password and accepts the registered credentials', async () => {
     show('/login')
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
-    await userEvent.clear(screen.getByLabelText('Құпиясөз'))
-    await userEvent.type(screen.getByLabelText('Құпиясөз'), 'incorrect')
+    expect(screen.queryByRole('button', { name: 'Үлгіні толтыру' })).not.toBeInTheDocument()
+    await enterCredentials(fixtureUsername, 'incorrect')
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Логин немесе құпиясөз дұрыс емес.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Логин немесе құпиясөз дұрыс емес.')
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
     expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
   })
-  it('registers a fictional username, signs out and signs in after remount without storing password', async () => {
+  it('registers custom credentials, signs out and signs in after remount without storing password', async () => {
     const first = show('/register')
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    const username = 'sapar2027'
+    const password = 'Fictional!72'
+    await enterCredentials(username, password)
+    await userEvent.type(screen.getByLabelText('Құпиясөзді қайталаңыз'), password)
     await userEvent.click(screen.getByRole('button', { name: 'Тіркелу' }))
-    expect(await screen.findByRole('heading', { name: 'test-traveler2' })).toBeInTheDocument()
-    expect(Object.values(localStorage).join(' ')).not.toContain('HotelFlow123!')
+    expect(await screen.findByRole('heading', { name: username })).toBeInTheDocument()
+    expect(Object.values(localStorage).join(' ')).not.toContain(password)
     await userEvent.click(screen.getByRole('button', { name: 'Шығу' }))
     first.unmount()
     show('/login')
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
-    await userEvent.clear(screen.getByLabelText('Логин'))
-    await userEvent.type(screen.getByLabelText('Логин'), 'test-traveler2')
+    await enterCredentials(username, password)
     await userEvent.click(screen.getByRole('button', { name: 'Кіру' }))
-    expect(await screen.findByRole('heading', { name: 'test-traveler2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: username })).toBeInTheDocument()
   })
   it('rejects duplicate username and mismatched password confirmation', async () => {
-    localStorage.setItem('hotelflow.test-accounts.v1', JSON.stringify(['test-traveler2']))
     show('/register')
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
-    await userEvent.clear(screen.getByLabelText('Құпиясөзді қайталаңыз'))
+    await enterCredentials()
     await userEvent.click(screen.getByRole('button', { name: 'Тіркелу' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Құпиясөздер сәйкес келмейді.')
-    await userEvent.click(screen.getByRole('button', { name: 'Үлгіні толтыру' }))
+    await userEvent.type(screen.getByLabelText('Құпиясөзді қайталаңыз'), fixturePassword)
     await userEvent.click(screen.getByRole('button', { name: 'Тіркелу' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Бұл логин бұрын тіркелген.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Бұл логин бұрын тіркелген.')
+  })
+})
+
+describe('local booking history', () => {
+  it('stores a booking, reloads history, cancels and releases occupied nights', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
+    const first = show('/booking/almaty-hotel-01')
+    const form = await screen.findByRole('form')
+    const today = localDateString()
+    let arrival = today
+    while (availabilityError('almaty-hotel-01', arrival, addDays(arrival, 1), today)) arrival = addDays(arrival, 1)
+    await userEvent.click(within(form).getByRole('button', { name: 'Үлгіні толтыру' }))
+    await userEvent.type(within(form).getByLabelText('Келу күні'), arrival)
+    await userEvent.type(within(form).getByLabelText('Кету күні'), addDays(arrival, 1))
+    await userEvent.click(within(form).getByRole('checkbox'))
+    await userEvent.click(within(form).getByRole('button', { name: 'Брондауды растау' }))
+    expect(await within(form).findByRole('status')).toHaveTextContent('Өтінім сәтті сақталды')
+    expect(JSON.parse(localStorage.getItem(BOOKINGS_STORAGE_KEY))).toHaveLength(1)
+    await userEvent.click(within(form).getByRole('link', { name: 'Брондау тарихы' }))
+    expect(await screen.findByText('Белсенді')).toBeInTheDocument()
+    first.unmount()
+    const second = show('/profile')
+    expect(screen.getByText('Белсенді')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Брондаудан бас тарту' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Иә, бас тарту' }))
+    expect(screen.getByText('Бас тартылды')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(BOOKINGS_STORAGE_KEY))[0].status).toBe('cancelled')
+    second.unmount()
+    show('/booking/almaty-hotel-01')
+    await screen.findByRole('form')
+    const input = screen.getByLabelText('Келу күні')
+    await userEvent.type(input, arrival)
+    expect(screen.getByLabelText('Кету күні')).toHaveValue('')
+  })
+  it('does not show records belonging to another account', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: fixtureUsername, role: 'traveler' }))
+    localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify([{ id: 'other-id', ownerId: 'someone-else', listingId: 'almaty-hotel-01', arrival: '2027-01-01', departure: '2027-01-02', nights: 1, nightlyRate: 10000, total: 10000, guests: 1, status: 'confirmed' }]))
+    show('/profile')
+    expect(screen.getByText('Әзірге брондаулар жоқ.')).toBeInTheDocument()
   })
 })

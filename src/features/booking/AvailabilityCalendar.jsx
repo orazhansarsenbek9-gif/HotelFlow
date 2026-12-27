@@ -5,7 +5,7 @@ import { bookingEnd, isBlockedNight, monthCells, monthStart, selectCalendarDay, 
 import { isCalendarDate } from './dateHelpers.js'
 
 const locales = { kk: 'kk-KZ', ru: 'ru-KZ', en: 'en-GB' }
-export default function AvailabilityCalendar({ listingId, today, arrival, departure, onChange }) {
+export default function AvailabilityCalendar({ listingId, today, arrival, departure, onChange, occupied = new Set() }) {
   const { language, t } = useLanguage()
   const [month, setMonth] = useState(() => isCalendarDate(arrival) ? monthStart(arrival) : monthStart(today))
   const [message, setMessage] = useState(null)
@@ -18,7 +18,7 @@ export default function AvailabilityCalendar({ listingId, today, arrival, depart
   useEffect(() => { setMessage(null) }, [arrival, departure])
   const format = (date, options) => new Intl.DateTimeFormat(locales[language] || 'kk-KZ', { ...options, timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'))
   const select = day => {
-    const result = selectCalendarDay(listingId, { arrival, departure }, day, today)
+    const result = selectCalendarDay(listingId, { arrival, departure }, day, today, occupied)
     if (result.error) setMessage(result.error)
     else {
       setMessage(null)
@@ -38,7 +38,7 @@ export default function AvailabilityCalendar({ listingId, today, arrival, depart
       {monthCells(month).map((day, index) => {
         if (!day) return <span key={'blank-' + index} aria-hidden="true" />
         const past = day < today || day > end
-        const blocked = isBlockedNight(listingId, day)
+        const blocked = isBlockedNight(listingId, day) || occupied.has(day)
         const start = day === arrival
         const finish = day === departure
         const range = arrival && departure && day > arrival && day < departure

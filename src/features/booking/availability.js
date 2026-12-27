@@ -36,22 +36,22 @@ export function isBlockedNight(listingId, day) {
 }
 
 // Half-open [arrival, departure): the checkout date itself is not an occupied night.
-export function availabilityError(listingId, arrival, departure, today = localDateString()) {
+export function availabilityError(listingId, arrival, departure, today = localDateString(), occupied = new Set()) {
   if (!isCalendarDate(arrival) || !isCalendarDate(departure) || departure <= arrival) return null
   if (arrival < today || departure > bookingEnd(today)) return 'booking.errorWindow'
   for (let day = arrival; day < departure; day = addDays(day, 1)) {
-    if (isBlockedNight(listingId, day)) return 'booking.errorUnavailable'
+    if (isBlockedNight(listingId, day) || occupied.has(day)) return 'booking.errorUnavailable'
   }
   return null
 }
 
-export function selectCalendarDay(listingId, selection, day, today = localDateString()) {
+export function selectCalendarDay(listingId, selection, day, today = localDateString(), occupied = new Set()) {
   if (!isCalendarDate(day) || day < today || day > bookingEnd(today)) return { error: 'booking.errorWindow' }
   if (isCalendarDate(selection.arrival) && !selection.departure && day > selection.arrival) {
-    const error = availabilityError(listingId, selection.arrival, day, today)
+    const error = availabilityError(listingId, selection.arrival, day, today, occupied)
     return error ? { error } : { arrival: selection.arrival, departure: day }
   }
   if (day === bookingEnd(today)) return { error: 'booking.errorWindow' }
-  if (isBlockedNight(listingId, day)) return { error: 'booking.errorUnavailable' }
+  if (isBlockedNight(listingId, day) || occupied.has(day)) return { error: 'booking.errorUnavailable' }
   return { arrival: day, departure: '' }
 }

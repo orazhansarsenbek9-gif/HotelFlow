@@ -1,5 +1,6 @@
 // Optional production-browser audit. Start npm run preview first.
 import assert from 'node:assert/strict'
+import { pbkdf2Sync } from 'node:crypto'
 import { addDays, availabilityError } from '../src/features/booking/availability.js'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -30,8 +31,15 @@ await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({
   body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kv1sAAAAASUVORK5CYII=', 'base64'),
 }))
 
+const testUsername = 'browser-check'
+const testPassword = 'BrowserFixture!42'
+const testSalt = '00112233445566778899aabbccddeeff'
+const testAccount = { username: testUsername, salt: testSalt, verifier: pbkdf2Sync(testPassword, Buffer.from(testSalt, 'hex'), 210000, 32, 'sha256').toString('hex') }
+const seedAccount = () => page.evaluate(account => localStorage.setItem('hotelflow.accounts.v2', JSON.stringify([account])), testAccount)
+
 try {
   await page.goto(base)
+  await seedAccount()
   await page.evaluate(() => localStorage.setItem('hotelflow.favorites.v1', JSON.stringify({
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
     compareIds: ['almaty-hotel-01', 'astana-hotel-01', 'aktau-hotel-01', 'turkistan-hotel-01'],
@@ -43,8 +51,8 @@ try {
     for (const path of paths) {
       if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
-          else localStorage.removeItem('hotelflow.demo-session.v1')
+          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
+          else localStorage.removeItem('hotelflow.session.v2')
         }, path)
       }
       await page.goto(base + path)
@@ -71,6 +79,7 @@ try {
 
   await page.setViewportSize({ width: 360, height: 800 })
   await page.evaluate(() => localStorage.clear())
+  await seedAccount()
   await page.goto('about:blank')
   await page.goto(base)
   await page.getByRole('heading', { level: 1 }).waitFor()
@@ -117,7 +126,8 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.goto(base + '/profile?view=saved')
   await page.getByRole('heading', { name: 'Sign in to HotelFlow' }).waitFor()
-  await page.getByRole('button', { name: 'Fill sample' }).click()
+  await page.getByLabel('Username').fill(testUsername)
+  await page.getByLabel('Password', { exact: true }).fill(testPassword)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByRole('heading', { name: 'Profile' }).waitFor()
   assert.equal(new URL(page.url()).search, '?view=saved')
@@ -125,10 +135,11 @@ try {
   await page.getByRole('button', { name: 'Sign out' }).waitFor()
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  assert.equal(await page.evaluate(() => localStorage.getItem('hotelflow.demo-session.v1')), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem('hotelflow.session.v2')), null)
   await page.goto(base + '/booking/almaty-hotel-01')
   await page.getByRole('heading', { name: 'Sign in to HotelFlow' }).waitFor()
-  await page.getByRole('button', { name: 'Fill sample' }).click()
+  await page.getByLabel('Username').fill(testUsername)
+  await page.getByLabel('Password', { exact: true }).fill(testPassword)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByRole('form', { name: 'Booking details' }).waitFor()
   await page.getByRole('button', { name: 'Confirm booking' }).click()
@@ -150,9 +161,14 @@ try {
   assert.notEqual(await page.getByTestId('booking-total').innerText(), '—')
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Confirm booking' }).click()
-  await page.getByText('Request validated', { exact: true }).waitFor()
+  await page.getByText('Request saved', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
   assert.equal(await page.getByLabel('Sample name').inputValue(), '')
+  await page.goto(base + '/profile')
+  await page.getByText('Active', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Cancel booking', exact: true }).click()
+  await page.getByRole('button', { name: 'Yes, cancel' }).click()
+  await page.getByText('Cancelled', { exact: true }).waitFor()
   await page.getByLabel('Website language').selectOption('kk')
   await page.evaluate(() => localStorage.setItem('hotelflow.favorites.v1', JSON.stringify({
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
@@ -163,8 +179,8 @@ try {
     for (const path of paths) {
       if (path === '/login' || path === '/register' || path === '/profile' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
-          else localStorage.removeItem('hotelflow.demo-session.v1')
+          if (path !== '/login' && path !== '/register') localStorage.setItem('hotelflow.session.v2', JSON.stringify({ id: 'browser-check', role: 'traveler' }))
+          else localStorage.removeItem('hotelflow.session.v2')
         }, path)
       }
       await page.goto(base + path)
