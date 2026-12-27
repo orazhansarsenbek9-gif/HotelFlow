@@ -1,0 +1,29 @@
+.account-login { max-width: 480px; margin: 40px auto; }
+.account-panel { display: grid; gap: 20px; padding: clamp(20px, 5vw, 36px); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; color: var(--text); }
+.account-panel h1, .account-panel h2, .account-panel p { margin: 0; }
+.account-panel h1, .account-profile h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -.6px; }
+.account-panel p { color: var(--muted); line-height: 1.6; }
+.account-icon { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 20px; background: var(--surface-selected); color: var(--accent); }
+.account-identity { display: grid; gap: 6px; background: var(--surface-subtle); border-radius: 12px; padding: 18px; }
+.account-identity span { color: var(--muted); }
+.account-primary, .account-secondary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; border-radius: 10px; font-weight: 650; text-align: center; }
+.account-primary { background: var(--action-bg); color: var(--on-action); border: 1px solid var(--action-bg); }
+.account-primary:hover { background: var(--action-hover); color: var(--on-action); }
+.account-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--accent); }
+.account-secondary:hover, .profile-shortcut:hover { background: var(--surface-selected); }
+.account-back { color: var(--accent); text-align: center; text-decoration: underline; text-underline-offset: 4px; }
+.account-profile { max-width: 880px; margin: 24px auto 50px; display: grid; gap: 20px; }
+.account-profile h1 { margin: 0; }
+.profile-identity { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.profile-identity h2 { font-size: 21px; margin-bottom: 6px; }
+.profile-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.profile-shortcut { grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-decoration: none; color: var(--accent); }
+.profile-shortcut strong { font-size: 26px; grid-column: 2; grid-row: 2; }
+.profile-shortcut > svg:last-child { grid-column: 3; grid-row: 2; }
+.account-profile > .account-primary { justify-self: start; }
+@media (max-width: 560px) {
+  .account-login { margin: 12px auto 30px; }
+  .profile-identity { grid-template-columns: auto minmax(0,1fr); }
+  .profile-identity > button { grid-column: 1 / -1; }
+  .profile-links { grid-template-columns: 1fr; }
+}

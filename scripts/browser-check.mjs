@@ -35,12 +35,20 @@ try {
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
     compareIds: ['almaty-hotel-01', 'astana-hotel-01', 'aktau-hotel-01', 'turkistan-hotel-01'],
   })))
-  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/notfound']
+  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/login', '/profile', '/notfound']
   let a11yChecks = 0
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
+      if (path === '/login' || path === '/profile') {
+        await page.evaluate(path => {
+          if (path === '/profile') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+          else localStorage.removeItem('hotelflow.demo-session.v1')
+        }, path)
+      }
       await page.goto(base + path)
+      await page.locator('h1').waitFor()
+      if (path === '/login' || path === '/profile') assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()
@@ -105,7 +113,11 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'), 'en')
   await page.getByRole('button', { name: 'Dark mode' }).click()
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  await page.goto(base + '/profile?view=saved')
+  await page.getByRole('heading', { name: 'Sign in to HotelFlow' }).waitFor()
   await page.getByRole('button', { name: 'Demo sign in' }).click()
+  await page.getByRole('heading', { name: 'Profile' }).waitFor()
+  assert.equal(new URL(page.url()).search, '?view=saved')
   await page.reload()
   await page.getByRole('button', { name: 'Demo sign out' }).waitFor()
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
@@ -119,7 +131,15 @@ try {
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
+      if (path === '/login' || path === '/profile') {
+        await page.evaluate(path => {
+          if (path === '/profile') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+          else localStorage.removeItem('hotelflow.demo-session.v1')
+        }, path)
+      }
       await page.goto(base + path)
+      await page.locator('h1').waitFor()
+      if (path === '/login' || path === '/profile') assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()

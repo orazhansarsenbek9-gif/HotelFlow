@@ -3,6 +3,7 @@ import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App.jsx'
+import { getSafeReturnPath } from './features/auth/returnPath.js'
 import { THEME_STORAGE_KEY } from './context/ThemeContext.jsx'
 import { AUTH_STORAGE_KEY } from './context/AuthContext.jsx'
 import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
@@ -584,11 +585,12 @@ describe('theme and demo session contexts', () => {
   })
   it('creates a fictional session, restores it and clears it on logout', async () => {
     const first = show('/')
+    await userEvent.click(screen.getByRole('link', { name: 'Демо кіру' }))
     await userEvent.click(screen.getByRole('button', { name: 'Демо кіру' }))
-    expect(screen.getByRole('button', { name: 'Демо шығу' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY))).toEqual({ id: 'demo-traveler', role: 'traveler' })
     first.unmount()
-    show('/favorites')
+    show('/profile')
     await userEvent.click(screen.getByRole('button', { name: 'Демо шығу' }))
     expect(screen.getByRole('button', { name: 'Демо кіру' })).toBeInTheDocument()
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
@@ -598,7 +600,7 @@ describe('theme and demo session contexts', () => {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'admin', password: 'not-real' }))
     show('/')
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
-    expect(screen.getByRole('button', { name: 'Демо кіру' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Демо кіру' })).toBeInTheDocument()
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
   })
   it('does not change existing favorites or language when signing out', async () => {
@@ -606,10 +608,37 @@ describe('theme and demo session contexts', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en')
     localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     show('/')
+    await userEvent.click(screen.getByRole('link', { name: 'Demo sign in' }))
     await userEvent.click(screen.getByRole('button', { name: 'Demo sign in' }))
     await userEvent.click(screen.getByRole('button', { name: 'Demo sign out' }))
     expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual(['almaty-hotel-01'])
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+  })
+})
+
+describe('protected profile pages', () => {
+  it('redirects a guest to sign in and restores the requested profile', async () => {
+    show('/profile?view=saved')
+    expect(await screen.findByRole('heading', { name: 'HotelFlow жүйесіне кіру' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Демо кіру' }))
+    expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
+    expect(document.title).toBe('Жеке кабинет · HotelFlow')
+  })
+  it('redirects signed-in visitors away from login and shows saved counts', async () => {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ favoriteIds: ['almaty-hotel-01'], compareIds: ['almaty-hotel-01', 'astana-hotel-01'] }))
+    show('/login')
+    expect(await screen.findByRole('heading', { name: 'Жеке кабинет', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Таңдаулылар 1' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Салыстыру 2' })).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'ru')
+    expect(screen.getByRole('heading', { name: 'Личный кабинет', level: 1 })).toBeInTheDocument()
+  })
+  it('permits only internal protected return paths', () => {
+    expect(getSafeReturnPath('/profile?view=saved#top')).toBe('/profile?view=saved#top')
+    for (const invalid of ['https://example.com', '//example.com', '/login', '/profile/other', null, {}]) {
+      expect(getSafeReturnPath(invalid)).toBe('/profile')
+    }
   })
 })

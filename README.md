@@ -271,3 +271,18 @@ git add .
 git commit -m "Add theme context and demo authentication session"
 git push -u origin feature/booking
 ```
+
+## 12 — Екінші студент: Login, Profile және ProtectedRoute
+
+- `/login`: бір батырмамен демо саяхатшы ретінде кіру.
+- `/profile`: жеке кабинет, таңдаулылар мен салыстыру саны, каталогқа өту, шығу.
+- `src/components/ProtectedRoute.jsx`: сессия болмаса login бетіне бағыттау, сессия болса Outlet көрсету.
+- `src/features/auth/returnPath.js`: тек белгілі ішкі профиль маршрутына қауіпсіз қайту.
+- Үш тіл, light/dark, localStorage; нақты құпиясөз немесе жеке деректер қолданылмайды.
+- Тексеру: `npm run check` — 98 тест, build, lint. Браузер тесті жаңартылды, бірақ осы кезеңде Chromium қолжетімсіз болды.
+
+```powershell
+git add .
+git commit -m "Add demo login profile and protected routes"
+git push
+```

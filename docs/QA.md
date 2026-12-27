@@ -69,3 +69,10 @@ Vitest құрамында selector, API contract, data, state unit-тестте�
 - Chrome нақты әрекеттері: theme toggle және refresh, demo login/logout және refresh, алдындағы favorite/compare/map/navigation/language сценарийлері. Browser error жоқ.
 - Карта фоны автоматты тестте жасанды бір түсті тайл; нақты интернеттегі OSM фон өзгеріссіз.
 - Lighthouse Commit 10 нәтижесі тарихи; Commit 11-де қайта өлшенбеді.
+
+## Commit 12 қосымша тексерісі
+
+- ESLint: 0 errors/warnings; production build: сәтті; Vitest: 98/98 (7 файл).
+- Жеке кабинетке қонақ ретінде өтудегі redirect, демо кіру/шығу, сессия қалпына келуі, сақталған орындар саны, үш тіл және safe return path тексерілді.
+- browser-check.mjs /login және /profile, 60 viewport және 22 axe scan үшін жаңартылды. Осы ортада Chromium орындалатын файлы болмағандықтан Commit 12 браузер аудиты орындалмады. Алдыңғы Commit 11 нәтижелері тарихи.
+- ProtectedRoute тек клиенттік демо маршрутты басқарады; нақты қауіпсіз авторизация немесе серверлік сессия емес.

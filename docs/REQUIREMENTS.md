@@ -1,6 +1,6 @@
 # HotelFlow — екі тапсырма файлы бойынша сәйкестік
 
-Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 11-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
+Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 12-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
 
 | Талап | Ағымдағы жағдай / жоспар |
 |---|---|
@@ -12,7 +12,7 @@
 | AuthContext немесе CartContext/AppContext | Commit 11: AuthProvider, useAuth(), жергілікті демо login/logout — дайын; 1-студент, 9-кезең FavoritesContext — дайын: useFavorites, localStorage және 4 нысанға дейін салыстыру. LanguageContext те бар (қосымша). |
 | BrowserRouter, Routes, NavLink, Link | Дайын. |
 | Dynamic detail useParams | Commit 06 — дайын: /stays/:id, useParams, жеке REST сұрауы және 404. |
-| Форма маршруты, ProtectedRoute | Жоспар: 2-студент, 2–3-кезең. Демо авторизация, нақты құпиясөз/төлем деректері сұралмайды. |
+| Форма маршруты, ProtectedRoute | Commit 12: /login, /profile, ProtectedRoute, login/logout және ішкі маршрутқа қайтару — дайын. Брондау формасы Commit 13-те. |
 | useSearchParams + useNavigate | Каталог: қала, түр, сұрау, баға, рейтинг, қонақ, ыңғайлылық, сорттау және бет URL-да. Карта: қала, түр, бюджет және таңдалған нысан URL-да. Басты бетте useNavigate. |
 | Controlled form, onSubmit, inline validation, success/reset | Каталогта controlled сүзгі мен баға диапазонын тексеру дайын. Толық форма: 2-студент, 3-кезең. |
 | useMemo | Индекс дерек өзгергенде ғана қайта жасалады. Сүзгі/сұрыптау дерек не сүзгі өзгергенде ғана қайта есептеледі; бет ауысқанда есеп қайталанбайды. |
@@ -40,3 +40,5 @@
 - Commit 10: React.lazy арқылы Leaflet бөлек жүктеледі; бастапқы JS шамамен 405,44 КБ → 253 КБ; responsive WebP мұқаба; API schema validation; route focus; ESLint; 90/90 тест және қосымша browser-check.mjs. Толық нәтиже: docs/QA.md.
 
 - Commit 11: 95/95 Vitest, 48/48 Chrome viewport, 18 axe-core аудит. Тақырып, локализация, таңдаулылар және демо сессия тәуелсіз. AuthContext нақты сервер авторизациясы емес.
+
+- Commit 12: 98/98 Vitest және build/lint сәтті. Login, profile, protected route, safe redirect, тіл және localStorage тексерілді. Браузер сценарийі жаңартылды; Chromium жоқ болғандықтан осы кезеңде қайта орындалмады.

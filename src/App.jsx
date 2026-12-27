@@ -10,6 +10,9 @@ import MapPage from './pages/MapPage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import { FavoritesProvider } from './features/favorites/FavoritesContext.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 export default function App() {
@@ -26,6 +29,10 @@ export default function App() {
                 <Route path="map" element={<MapPage />} />
                 <Route path="favorites" element={<FavoritesPage />} />
                 <Route path="compare" element={<ComparePage />} />
+                <Route path="login" element={<LoginPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route path="profile" element={<ProfilePage />} />
+                </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
