@@ -1,0 +1,63 @@
+# HotelFlow — бірінші студенттің қорытынды QA есебі (Commit 10)
+
+## Тексеру командалары
+
+PowerShell, ZIP ішіндегі HotelFlow папкасының ішінде:
+
+```powershell
+npm install
+npm run check
+```
+
+`npm run check` = ESLint + Vite build + Vitest. Node.js 20.19+ немесе 22.12+ ұсынылады.
+
+Нақты браузердегі автоматты аудит (Chrome/Edge орнатылған болуы керек):
+
+1. Бірінші терминал: `npm run build`, одан соң `npm run preview`.
+2. Екінші терминал: `npm run test:browser`.
+3. Chrome/Edge стандартты Windows жолында болмаса: `$env:BROWSER_EXECUTABLE = "C:\Program Files\Google\Chrome\Application\chrome.exe"` (өз компьютеріңіздегі нақты жолды қойыңыз).
+4. Preview адресі өзгерсе: `$env:HOTELFLOW_TEST_URL = "http://localhost:4173"`.
+
+Автоматты карта тесті сыртқы OpenStreetMap тайлдарын сұрамайды: бір түсті PNG алмастыруымен Leaflet маркерлерін, карта сүзгісін, таңдау мен жеке бет сілтемесін тексереді. Нақты карта фонын ашу үшін браузерде интернет керек.
+
+## Нәтижелер
+
+| Тексеру | Нәтиже |
+|---|---|
+| ESLint | 0 қате, 0 warning |
+| Vite production build | Сәтті |
+| Vitest + React Testing Library | 90/90, 7 test files |
+| Chromium 131 + Playwright | 24/24 viewport тексерісі |
+| axe-core 4.10.3 WCAG 2.0/2.1 A, AA | 9 аудит, автоматты анықталған violation жоқ |
+| Нақты браузердегі негізгі сценарий | Сәтті: пернетақта, іздеу, favorite, compare, refresh, карта, detail deep link, тіл |
+| JS/console error | Браузерлік тест кезінде 0 |
+
+Тексерілген беттер: `/`, `/stays`, `/stays/almaty-hotel-01`, `/map`, `/map?city=almaty`, `/favorites`, `/compare`, `/notfound`. Әр бет 360, 768, 1280 пиксельде тексерілді; жалпы беттің көлденең overflow-ы жоқ. Салыстыру кестесінің өз контейнерінде көлденең айналдыру әдейі қалдырылды.
+
+Vitest құрамында selector, API contract, data, state unit-тесттер; component, маршрут және user-interaction тесттері бар. Қате API дерегі, error/retry, фильтрлер, localStorage, 404, 3 тіл, салыстыру шегі, URL күйі, фокус тексерілді.
+
+## Lighthouse (12.3.0, жергілікті production preview, mobile)
+
+| Бет | Performance | Accessibility | Best Practices | SEO |
+|---|---:|---:|---:|---:|
+| Басты бет | өлшем жарамсыз* | 100 | 100 | 100 |
+| Каталог | 100 | 100 | 100 | 100 |
+
+*Басты беттің алғашқы жарамды аудиті, оңтайландыру алдындағы нұсқада: Performance 95, Accessibility 100, Best Practices 100, SEO 92. Соңғы UI оңтайландырылған нұсқасында скриншот жинау (NO_SCREENSHOTS) қатесі салдарынан Speed Index және жалпы Performance бағасы есептелмеді; нөл балл деп есептелмейді. Accessibility, Best Practices, SEO аудиттері орындалды. Каталогта барлық төрт көрсеткіш есептелді. Бұл нәтижелер екінші студенттің модульдері қосылмай тұрып алынған, финалда қайта тексеру қажет. Headless нәтижесі нақты құрылғыдағы нәтижемен бірдей болмауы мүмкін.
+
+Өз компьютеріңізде: production preview ашыңыз → Chrome DevTools → Lighthouse → Mobile → Analyze page load. Accessibility кемінде 90 болуы керек. Бірінші студентте осы талап тексерілді.
+
+## Оңтайландыру мен жетілдіру
+
+- React.lazy + Suspense: карта/Leaflet тек картаға кіргенде жүктеледі. Commit 09 бастапқы main JS 405,44 КБ болған; Commit 10 бастапқы main JS шамамен 253 КБ, 38% аз. Карта модулі бөлек шамамен 154 КБ. Бұлар Vite build-тің minified, gzip емес өлшемдері.
+- Responsive мұқаба: бастапқы 1200w 282 КБ, 640w 81 КБ, 960w 167 КБ; браузер экранға сай нұсқаны алады. 150 каталог суреті сол қалпында.
+- React.memo ListingCard, useMemo selector/search index, useCallback тұрақты callback.
+- Compound Components: `src/features/catalog/CatalogTabs.jsx` файлындағы `CatalogTabGroup` және `CatalogTabGroup.Item`. Екі тәуелсіз топ (қала/түр) ортақ Context және parent-тен берілетін controlled value / linkFor арқылы құралады.
+- Route focus: маршрут ауысқанда негізгі мазмұнға пернетақта фокусы және scroll reset; query өзгергенде фокус сақталады. Мобильді басқару батырмалары үлкейтілді, карта toolbar ықшамдалды.
+- Браузерлік тест көрсеткен қате түзетілді: карточканың толық басылатын detail link қабаты жүрекше мен салыстыру батырмасын жауып тұрған; батырмаларға жеке z-index берілді.
+- API келісімі: жарамсыз бағалар, қала/түр, координат, рейтинг, қайталанған ID тексеріліп, error күйіне өтеді.
+- Лицензиялар мен шектеу: React, React Router, Vite, Lucide, Leaflet, OpenStreetMap (атрибуция картада), Vitest, Testing Library, Playwright Core, axe-core, ESLint. Картаның фондық плиткалары онлайн; нақты қонақүйлердің коммерциялық деректері емес.
+
+## Қорытынды
+
+Бірінші студенттің 10 кезеңдік код пакеті аяқталды. ThemeContext, AuthContext, protected route, толық валидтелетін демо форма, брондау тарихы, басқару панелі және пікірлер — екінші студенттің жұмысы. GitHub-та нақты commits, pull request, финалдық PDF, 8–10 слайд, live demo немесе жергілікті іске қосу туралы түсіндірме, екі студенттің қорғауы әлі қажет. Авторлар өздері қолданған AI көмегін және кітапханаларды ашық көрсетіп, кодтың не істейтінін түсіндіруі тиіс.

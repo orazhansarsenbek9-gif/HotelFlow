@@ -401,3 +401,36 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
   .compare-table th:not(:first-child), .compare-table td { min-width: 170px; padding: 10px; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Commit 10 — accessibility, responsive controls and reserved lazy-map space. */
+input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #b44e22; outline-offset: 2px; }
+.main-content:focus { outline: none; }
+.header-inner nav a, .catalog-tabs a, .catalog-pagination a { min-height: 44px; }
+.saved-action.is-compact, .map-controls button { width: 44px; height: 44px; min-height: 44px; }
+.saved-action.is-compact { flex-basis: 44px; }
+.map-loading { display: grid; place-items: center; height: clamp(420px, 62vh, 640px); border: 1px solid var(--border); border-radius: 18px; background: #e5ece5; color: var(--accent); }
+.compare-scroll-hint { display: none; }
+.listing-card h2, .listing-location, .map-list strong, .map-preview h2 { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .map-loading { height: 440px; }
+  .compare-scroll-hint { display: block; color: var(--muted); font-size: 13px; }
+}
+@media (max-width: 580px) {
+  .map-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .map-toolbar label { min-width: 0; }
+  .map-toolbar label:first-child, .map-toolbar > a { grid-column: 1 / -1; }
+  .map-toolbar select { width: 100%; min-width: 0; font-size: 14px; }
+  .map-toolbar > a { justify-self: start; padding: 9px 4px; }
+}
+@media (max-width: 400px) {
+  .map-loading { height: 380px; }
+  .map-toolbar label { min-width: 0; }
+}
+/* The stretched detail link must not cover independent save/compare controls. */
+.listing-image-actions { z-index: 2; }
+@media (max-width: 400px) {
+  .map-toolbar select { font-size: 13px; padding-inline: 6px; }
+  .map-city-turkistan { transform: translate(-50%, calc(-100% - 48px)); }
+  .map-city-turkistan::before { top: calc(100% + 47px); }
+  .map-city-turkistan::after { border: 0; width: 2px; height: 48px; background: #175449; }
+}

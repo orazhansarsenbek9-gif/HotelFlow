@@ -215,3 +215,39 @@ git add .
 git commit -m "Add favorites context and accommodation comparison"
 git push
 ```
+
+## 10 — Бірінші студентті аяқтау: QA және оңтайландыру
+
+- 90/90 automated tests, ESLint 0 error/0 warning, production build OK.
+- Нақты Chromium: 360/768/1280 px, 24 бет/күй тексерілді; axe-core 9 аудит; пернетақта және негізгі user journey.
+- Карта lazy loading, responsive hero WebP, compound components, focus және API тексерулер.
+- Қосымша браузерлік тест: production preview қосулы кезде `npm run test:browser`. Chrome/Edge қажет.
+- Lighthouse Accessibility: басты бет пен каталог 100; егжей-тегжейі және өлшеу шектеулері `docs/QA.md`.
+
+### Қазіргі маршруттар
+
+| Маршрут | Функция |
+|---|---|
+| / | Басты бет, қала таңдау |
+| /stays | Каталог, іздеу, фильтр, сұрыптау |
+| /stays/:id | Нысанның жеке беті |
+| /map | Интерактивті карта және бағалар |
+| /favorites | Таңдаулылар |
+| /compare | Салыстыру |
+| * | 404 |
+
+### Команда
+
+1-студент — бастапқы құрылым, каталог, API, іздеу, detail, карта, таңдаулылар, салыстыру және QA (01–10).
+2-студент — тақырып және демо авторизация, форма, күнтізбе, демо брондау есебі/тарихы, басқару, CRUD, пікірлер және ортақ финалдық тексеріс.
+Аты-жөндерін студенттер өздері толтырады. Қазіргі пакет — ChatGPT көмегімен әзірленген бірінші студенттің бастапқы код нұсқасы. Әр автор кодты түсініп, тексеріп, өз өзгерістерін жасауы және AI көмегін мұғалімнің талаптарына сай көрсетуі керек.
+
+```powershell
+git add .
+git commit -m "Improve accessibility performance and final first-student QA"
+git push
+```
+
+Екінші студент өз GitHub аккаунтымен shared repository-ге collaborator ретінде қосылады. Бірінші студенттің main тармағынан соңғы кодты алып, бөлек branch жасайды. Мысалы, клондалған репозиторийде: `git switch -c feature/booking`. Өзінің жаңа модульдерін сол тармақта commit жасап, `git push -u origin feature/booking` арқылы жүктеп, GitHub-та Pull Request ашады. Бірінші студенттің бұрынғы commit тарихын қайтадан git init арқылы жасамаңыз. Екі студенттің нақты үлесін сақтау маңызды.
+
+Жобаның қазір жергілікті production preview режимі тексерілді. Public live demo, PDF есеп және презентация — барлық функциялар бірге аяқталғаннан кейін.

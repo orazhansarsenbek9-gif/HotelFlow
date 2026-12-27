@@ -33,7 +33,7 @@ export default function HomeHero() {
         <Link className="text-link" to="/stays">{t('home.catalog')} <ArrowRight size={17} aria-hidden="true" /></Link>
       </div>
       <figure className="hero-visual">
-        <img src="/images/mountain-lodge.webp" alt={t('home.imageAlt')} fetchpriority="high" width="1200" height="800" />
+        <img src="/images/mountain-lodge.webp" srcSet="/images/mountain-lodge-640.webp 640w, /images/mountain-lodge-960.webp 960w, /images/mountain-lodge.webp 1200w" sizes="(max-width: 680px) calc(100vw - 32px), (max-width: 1208px) 48vw, 570px" alt={t('home.imageAlt')} fetchpriority="high" width="1200" height="800" />
         <figcaption><MapPin size={16} aria-hidden="true" /> {t('home.imageCaption')}</figcaption>
       </figure>
     </section>

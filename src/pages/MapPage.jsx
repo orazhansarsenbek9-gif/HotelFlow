@@ -1,14 +1,15 @@
 import { FavoriteButton, CompareButton, CompareShortcut } from '../features/favorites/ListingActions.jsx'
-import { useCallback, useMemo } from 'react'
+import { lazy, Suspense, useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, MapPin, X } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { destinations, stayTypes } from '../data/destinations.js'
 import { useListings } from '../hooks/useListings.js'
 import CatalogFeedback from '../features/catalog/CatalogFeedback.jsx'
-import InteractiveMap from '../features/map/InteractiveMap.jsx'
 import { formatListingPrice } from '../features/detail/listingFormatting.js'
 import { readMapParams, mapParams, selectMapData, mapBudgets } from '../features/map/mapSelectors.js'
+
+const InteractiveMap = lazy(() => import('../features/map/InteractiveMap.jsx'))
 
 export default function MapPage() {
   const { t, language } = useLanguage()
@@ -51,7 +52,9 @@ export default function MapPage() {
       {status !== 'success' ? <CatalogFeedback status={status} retry={retry} /> : (
         <div className="map-layout">
           <div className="map-main">
-            <InteractiveMap cities={cities} stays={stays} cityId={cityId} selectedId={selected?.id} onCity={chooseCity} onStay={chooseStay} />
+            <Suspense fallback={<div className="map-loading" role="status">{t('map.loading')}</div>}>
+              <InteractiveMap cities={cities} stays={stays} cityId={cityId} selectedId={selected?.id} onCity={chooseCity} onStay={chooseStay} />
+            </Suspense>
             <p className="map-nightly-hint">{t('map.nightlyHint')}</p>
             {cityId && <div className="map-legend">{stayTypes.filter(type => !typeId || type.id === typeId).map(type => <span key={type.id}><i className={`map-legend-${type.id}`} />{t(`type.${type.id}.title`)}</span>)}</div>}
             {selected && <article className="map-preview" aria-label={t('map.selectedStay')}>

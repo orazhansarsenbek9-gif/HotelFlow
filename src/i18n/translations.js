@@ -75,6 +75,8 @@ const rows = {
   'map.zoomIn': ['Үлкейту', 'Приблизить', 'Zoom in'],
   'map.zoomOut': ['Кішірейту', 'Отдалить', 'Zoom out'],
   'map.resetView': ['Картаны қалпына келтіру', 'Сбросить вид карты', 'Reset map view'],
+  'map.loading': ['Карта жүктелуде…', 'Загружаем карту…', 'Loading map…'],
+  'compare.scrollHint': ['Кестені көлденең жылжытып, басқа нысандарды қараңыз.', 'Прокрутите таблицу по горизонтали, чтобы увидеть другие объекты.', 'Scroll the table horizontally to see other stays.'],
   'map.tileError': ['Карта қабаты жүктелмеді. Нүктелерді тізімнен таңдауға болады.', 'Слой карты не загрузился. Выберите точки из списка.', 'Map tiles could not load. Select locations from the list.'],
   'map.viewLocation': ['Картадан көру', 'Посмотреть на карте', 'View on map'],
   'map.selectedStay': ['Таңдалған нысан', 'Выбранный объект', 'Selected stay'],

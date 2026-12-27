@@ -36,6 +36,7 @@ export default function ComparePage() {
       : status !== 'success' ? <CatalogFeedback status={status} retry={retry} /> : <>
         {selected.length < compareIds.length && <p className="saved-notice">{t('favorites.unavailable')}</p>}
         {selected.length === 1 && <p className="saved-notice">{t('compare.needMore')}</p>}
+        {selected.length > 1 && <p className="compare-scroll-hint">{t('compare.scrollHint')}</p>}
         {!!selected.length && <div className="compare-table-wrap" tabIndex={0} role="region" aria-label={t('compare.table')}>
           <table className="compare-table">
             <caption className="sr-only">{t('compare.table')}</caption>

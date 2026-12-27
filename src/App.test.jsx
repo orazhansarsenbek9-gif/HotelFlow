@@ -525,3 +525,34 @@ describe('favorites and comparison', () => {
     expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual([])
   })
 })
+
+describe('route accessibility', () => {
+  it('moves focus to main content when navigating between routes', async () => {
+    show('/')
+    await userEvent.tab()
+    expect(screen.getByRole('link', { name: 'Негізгі мазмұнға өту' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('link', { name: 'Каталогқа өту' }))
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(scrollTo).toHaveBeenCalled()
+  })
+  it('does not steal focus when editing a query filter', async () => {
+    show('/stays')
+    await screen.findAllByRole('article')
+    const input = screen.getByRole('searchbox')
+    await userEvent.type(input, 'Алматы')
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('Алматы')
+  })
+})
+
+describe('compound filter tabs', () => {
+  it('keeps the two controlled groups independent while composing child links', async () => {
+    show('/stays?city=aktau&type=hotel')
+    const cities = screen.getByRole('navigation', { name: translate('kk', 'catalog.cityFilter') })
+    const types = screen.getByRole('navigation', { name: translate('kk', 'catalog.typeFilter') })
+    expect(within(cities).getByRole('link', { name: 'Ақтау' })).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(within(types).getByRole('link', { name: translate('kk', 'type.cottage.title') }))
+    expect(within(cities).getByRole('link', { name: 'Ақтау' })).toHaveAttribute('aria-current', 'page')
+    expect(within(types).getByRole('link', { name: 'Коттедждер' })).toHaveAttribute('aria-current', 'page')
+  })
+})
