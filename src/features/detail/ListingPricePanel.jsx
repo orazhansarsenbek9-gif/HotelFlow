@@ -16,6 +16,7 @@ export default function ListingPricePanel({ listing }) {
         <li><UsersRound size={19} aria-hidden="true" />{t('listing.guests', { count: listing.guests })}</li>
         <li><BedDouble size={19} aria-hidden="true" />{t('listing.bedrooms', { count: listing.bedrooms })}</li>
       </ul>
+      <Link className="primary-link detail-similar-link" to={`/booking/${listing.id}`}>{t('booking.open')}<ArrowRight size={18} aria-hidden="true" /></Link>
       <div className="detail-saved-actions"><FavoriteButton listing={listing} /><CompareButton listing={listing} /></div>
       <CompareShortcut />
       <Link className="primary-link detail-similar-link" to={`/stays?${params.toString()}`}>{t('detail.similar')}<ArrowRight size={18} aria-hidden="true" /></Link>

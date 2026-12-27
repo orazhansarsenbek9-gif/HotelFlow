@@ -1,0 +1,86 @@
+/* Commit 11: light/dark tokens. Existing image and geographic tile colors stay unchanged. */
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --surface-subtle: #f2f5ef;
+  --surface-selected: #e5eee8;
+  --text: #20332f;
+  --action-bg: #164f43;
+  --action-hover: #104237;
+  --on-action: #fff;
+  --focus: #b44e22;
+}
+.header-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.theme-switcher, .demo-session-control { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--accent); padding: 8px 11px; font-size: 13px; font-weight: 650; }
+.theme-switcher { width: 44px; padding: 0; }
+.demo-session-control { white-space: nowrap; }
+.theme-switcher:hover, .demo-session-control:hover { background: var(--surface-selected); }
+.theme-switcher[aria-pressed="true"], .demo-session-control.is-signed-in { background: var(--surface-selected); border-color: var(--accent); }
+@media (max-width: 1100px) {
+  .header-inner nav { order: 3; flex-basis: 100%; justify-content: flex-start; }
+  .header-tools { margin-left: auto; }
+}
+@media (max-width: 620px) {
+  .header-tools { flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+  .header-tools .language-switcher { margin-left: 0; }
+  .header-inner { gap: 10px; }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: #121b18;
+  color: #edf4ee;
+  --text: #edf4ee;
+  --surface: #1d2c27;
+  --surface-subtle: #263b33;
+  --surface-selected: #304a3e;
+  --accent: #a5dfbb;
+  --muted: #b7c7bc;
+  --border: #41594d;
+  --action-bg: #2d7057;
+  --action-hover: #216149;
+  --on-action: #fff;
+  --focus: #f4b36b;
+}
+[data-theme="dark"] :is(.site-header,.skip-link,.type-card,.language-switcher,.catalog-navigation,.listing-card,.catalog-feedback,.catalog-filter-panel,.detail-section,.detail-price-panel,.map-toolbar,.map-sidebar,.map-list button,.map-preview,.map-controls,.map-controls button,.map-close,.compare-table-wrap,.saved-action,.catalog-pagination a,.hero-search) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+[data-theme="dark"] :is(.hero,.home-hero,.map-invitation) { background: #21382e; border-color: var(--border); }
+[data-theme="dark"] :is(.home-hero h1,.catalog-summary > strong,.catalog-feedback h2,.filter-panel-heading h2,.detail-stat strong) { color: var(--text); }
+[data-theme="dark"] :is(.home-hero h1 em,.destination-top,.language-switcher select,.hero-search-field select,.map-controls button,.map-close,.listing-details-link,.detail-back,.catalog-pagination a,.compare-table thead a) { color: var(--accent); }
+[data-theme="dark"] :is(.destination-card,.type-icon,.map-icon,.detail-stat,.detail-amenity-grid li,.amenity-tags span,.compare-shortcut,.compare-table th:first-child,.catalog-pagination [aria-disabled="true"]) {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text);
+}
+[data-theme="dark"] .destination-card.mountain { background: #254338; }
+[data-theme="dark"] .destination-card.capital { background: #283b48; }
+[data-theme="dark"] .destination-card.garden { background: #37432a; }
+[data-theme="dark"] .destination-card.sea { background: #24454d; }
+[data-theme="dark"] .destination-card.heritage { background: #473c2a; }
+[data-theme="dark"] :is(.destination-region,.destination-desc,.listing-description,.listing-features,.filter-field,.filter-amenities legend,.amenity-option,.detail-section p,.detail-price-features,.filter-field input::placeholder,.filter-reset:disabled) { color: var(--muted); }
+[data-theme="dark"] :is(.filter-field input,.filter-field select,.catalog-search-input,.map-toolbar select) { background: #172720; color: var(--text); border-color: var(--border); }
+[data-theme="dark"] .catalog-search-input input { background: transparent; }
+[data-theme="dark"] :is(nav a:hover,nav a[aria-current="page"],.amenity-option:has(input:checked),.map-list button:hover,.map-list button[aria-pressed="true"],.map-controls button:hover,.map-close:hover,.saved-action:hover:not(:disabled)) {
+  background: var(--surface-selected);
+  color: var(--accent);
+  border-color: var(--border);
+}
+[data-theme="dark"] :is(.primary-link,.catalog-tabs a[aria-current="page"],.nav-count,.saved-action.compare-action.is-active) { background: var(--action-bg); color: var(--on-action); border-color: var(--action-bg); }
+[data-theme="dark"] .primary-link:hover { background: var(--action-hover); }
+[data-theme="dark"] :is(.listing-rating,.detail-rating) { color: #f6d396; }
+[data-theme="dark"] .detail-rating { background: #473924; }
+[data-theme="dark"] .saved-action.favorite-action.is-active { background: #492832; border-color: #c66b7d; color: #ffafbd; }
+[data-theme="dark"] .filter-error { color: #ffb4a8; }
+[data-theme="dark"] .filter-field input[aria-invalid="true"] { border-color: #ffb4a8; }
+[data-theme="dark"] :is(.listing-image-label,.hero-visual figcaption,.detail-photo figcaption,.map-tile-error) { background: #243a30; color: var(--text); }
+[data-theme="dark"] :is(.map-frame,.map-loading,.map-canvas) { background: #243630; }
+[data-theme="dark"] .map-city-marker { color: #194d43; background: #fff; }
+[data-theme="dark"] .map-marker-price { color: #175449; }
+[data-theme="dark"] :is(.hotel-map-marker:hover .map-city-marker,.hotel-map-marker:focus-visible .map-city-marker) { background: #175449; color: #fff; }
+[data-theme="dark"] :is(.hotel-map-marker:hover .map-marker-price,.hotel-map-marker:focus-visible .map-marker-price) { color: #fff; }
+[data-theme="dark"] .leaflet-control-attribution { background: rgb(29 44 39 / .93); color: #edf4ee; }
+[data-theme="dark"] .leaflet-control-attribution a { color: #a5dfbb; }
+[data-theme="dark"] :is(a,button,input,select,[tabindex="0"]):focus-visible { outline-color: var(--focus); }
+[data-theme="dark"] .listing-card:focus-within { outline-color: var(--focus); }

@@ -18,7 +18,8 @@ export default function Layout() {
   }, [pathname])
   useEffect(() => {
     if (/^\/stays\/[^/]+\/?$/.test(pathname)) return
-    const routes = { '/stays': 'nav.stays', '/map': 'nav.map', '/favorites': 'nav.favorites', '/compare': 'nav.compare' }
+    if (/^\/booking\/[^/]+\/?$/.test(pathname)) { document.title = t('booking.title') + ' · HotelFlow'; return }
+    const routes = { '/stays': 'nav.stays', '/map': 'nav.map', '/favorites': 'nav.favorites', '/compare': 'nav.compare', '/login': 'auth.loginTitle', '/register': 'auth.registerTitle', '/profile': 'auth.profile', '/admin': 'admin.title' }
     document.title = pathname === '/' ? t('app.title') : `${t(routes[pathname.replace(/\/$/, '')] || 'notFound.title')} · HotelFlow`
   }, [pathname, t])
   return (

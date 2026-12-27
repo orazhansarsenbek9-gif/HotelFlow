@@ -17,12 +17,12 @@ function ListingCard({ listing, catalogSearch = '' }) {
       <div className="listing-image">
         <img src={listing.image} alt={t('listing.imageAlt', { type }) + '. ' + t(listing.descriptionKey)} width="512" height="204" loading="lazy" decoding="async" />
         <div className="listing-image-actions"><FavoriteButton listing={listing} compact /><CompareButton listing={listing} compact /></div>
-        <span className="listing-image-label">{t('listing.imageLabel')}</span>
+        {!listing.image.startsWith('data:') && !listing.image.endsWith('stay-placeholder.webp') && <span className="listing-image-label">{t('listing.imageLabel')}</span>}
       </div>
       <div className="listing-content">
         <div className="listing-meta">
           <span>{type}</span>
-          <span className="listing-rating" aria-label={t('listing.rating', { value: rating })}><Star size={15} aria-hidden="true" fill="currentColor" /> {rating}</span>
+          <span className="listing-rating" aria-label={t(listing.reviewCount ? 'review.ratingLabel' : 'listing.rating', { value: rating, count: listing.reviewCount })}><Star size={15} aria-hidden="true" fill="currentColor" /> {rating}{listing.reviewCount > 0 && <small>({listing.reviewCount})</small>}</span>
         </div>
         <h2>{t(listing.nameKey)} · {city}</h2>
         <p className="listing-location"><MapPin size={15} aria-hidden="true" />{city} · {t(listing.areaKey)}</p>

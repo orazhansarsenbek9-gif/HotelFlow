@@ -1,4 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext.jsx'
+import ThemeSwitcher from './ThemeSwitcher.jsx'
+import DemoSessionControl from './DemoSessionControl.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
 import { NavLink, Link } from 'react-router-dom'
 import { MapPin, Heart, Scale } from 'lucide-react'
@@ -19,7 +21,11 @@ export default function Header() {
           <NavLink to="/favorites"><Heart size={17} aria-hidden="true" /> {t('nav.favorites')}{favoriteIds.length > 0 && <span className="nav-count" aria-hidden="true">{favoriteIds.length}</span>}</NavLink>
           <NavLink to="/compare"><Scale size={17} aria-hidden="true" />{t('nav.compare')}{compareIds.length > 0 && <span className="nav-count" aria-hidden="true">{compareIds.length}</span>}</NavLink>
         </nav>
-        <LanguageSwitcher />
+        <div className="header-tools">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+          <DemoSessionControl />
+        </div>
       </div>
     </header>
   )

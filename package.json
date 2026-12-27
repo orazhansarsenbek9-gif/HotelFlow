@@ -1,6 +1,6 @@
 {
   "name": "hotelflow",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "api": "node server/start.mjs",
     "dev:client": "vite",
     "test:browser": "node scripts/browser-check.mjs",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "test:smoke": "node scripts/smoke-check.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4",
