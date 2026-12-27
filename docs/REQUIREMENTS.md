@@ -1,6 +1,6 @@
 # HotelFlow — екі тапсырма файлы бойынша сәйкестік
 
-Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 12-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
+Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 13-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
 
 | Талап | Ағымдағы жағдай / жоспар |
 |---|---|
@@ -12,9 +12,9 @@
 | AuthContext немесе CartContext/AppContext | Commit 11: AuthProvider, useAuth(), жергілікті демо login/logout — дайын; 1-студент, 9-кезең FavoritesContext — дайын: useFavorites, localStorage және 4 нысанға дейін салыстыру. LanguageContext те бар (қосымша). |
 | BrowserRouter, Routes, NavLink, Link | Дайын. |
 | Dynamic detail useParams | Commit 06 — дайын: /stays/:id, useParams, жеке REST сұрауы және 404. |
-| Форма маршруты, ProtectedRoute | Commit 12: /login, /profile, ProtectedRoute, login/logout және ішкі маршрутқа қайтару — дайын. Брондау формасы Commit 13-те. |
+| Форма маршруты, ProtectedRoute | Commit 12: /login, /profile, ProtectedRoute, login/logout және ішкі маршрутқа қайтару — дайын. Commit 13: қорғалған /booking/:id демо форма маршруты — дайын. |
 | useSearchParams + useNavigate | Каталог: қала, түр, сұрау, баға, рейтинг, қонақ, ыңғайлылық, сорттау және бет URL-да. Карта: қала, түр, бюджет және таңдалған нысан URL-да. Басты бетте useNavigate. |
-| Controlled form, onSubmit, inline validation, success/reset | Каталогта controlled сүзгі мен баға диапазонын тексеру дайын. Толық форма: 2-студент, 3-кезең. |
+| Controlled form, onSubmit, inline validation, success/reset | Каталогта controlled сүзгі мен баға диапазонын тексеру дайын. Commit 13: controlled text/email/date/select/checkbox, onSubmit, inline қателер, түзеткенде тазарту, success/reset — дайын. Үлгі email тек example.com/org/net. |
 | useMemo | Индекс дерек өзгергенде ғана қайта жасалады. Сүзгі/сұрыптау дерек не сүзгі өзгергенде ғана қайта есептеледі; бет ауысқанда есеп қайталанбайды. |
 | useCallback | Сүзгі өзгерту және тазарту callback-тері; тәуелділіктер өзгермегенде функцияның identity-і сақталады. FavoritesProvider әрекеттері useCallback арқылы тұрақтандырылған. |
 | React.memo | ListingCard: listing prop және тіл контексті өзгермесе, ата-ананың қайта рендерінде карточка қайта рендерленбейді. |
@@ -42,3 +42,5 @@
 - Commit 11: 95/95 Vitest, 48/48 Chrome viewport, 18 axe-core аудит. Тақырып, локализация, таңдаулылар және демо сессия тәуелсіз. AuthContext нақты сервер авторизациясы емес.
 
 - Commit 12: 98/98 Vitest және build/lint сәтті. Login, profile, protected route, safe redirect, тіл және localStorage тексерілді. Браузер сценарийі жаңартылды; Chromium жоқ болғандықтан осы кезеңде қайта орындалмады.
+
+- Commit 13: 106/106 Vitest, lint/build сәтті. Демо брондау формасы мен күн/сыйымдылық/email валидациясы; нақты дерек сақталмайды, жіберілмейді. Браузер сценарийі жаңартылды, Chromium жоқ болғандықтан қайта орындалмады.

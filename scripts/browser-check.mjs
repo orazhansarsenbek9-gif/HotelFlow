@@ -35,20 +35,21 @@ try {
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
     compareIds: ['almaty-hotel-01', 'astana-hotel-01', 'aktau-hotel-01', 'turkistan-hotel-01'],
   })))
-  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/login', '/profile', '/notfound']
+  const paths = ['/', '/stays', '/stays/almaty-hotel-01', '/map', '/map?city=almaty', '/favorites', '/compare', '/login', '/profile', '/booking/almaty-hotel-01', '/notfound']
   let a11yChecks = 0
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
-      if (path === '/login' || path === '/profile') {
+      if (path === '/login' || path === '/profile' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path === '/profile') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+          if (path !== '/login') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
           else localStorage.removeItem('hotelflow.demo-session.v1')
         }, path)
       }
       await page.goto(base + path)
       await page.locator('h1').waitFor()
-      if (path === '/login' || path === '/profile') assert.equal(new URL(page.url()).pathname, path)
+      if (path.startsWith('/booking/')) await page.locator('.booking-form').waitFor()
+      if (path === '/login' || path === '/profile' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()
@@ -123,6 +124,25 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await page.getByRole('button', { name: 'Demo sign out' }).click()
   assert.equal(await page.evaluate(() => localStorage.getItem('hotelflow.demo-session.v1')), null)
+  await page.goto(base + '/booking/almaty-hotel-01')
+  await page.getByRole('heading', { name: 'Sign in to HotelFlow' }).waitFor()
+  await page.getByRole('button', { name: 'Demo sign in' }).click()
+  await page.getByRole('form', { name: 'Booking details' }).waitFor()
+  await page.getByRole('button', { name: 'Confirm demo booking' }).click()
+  assert.equal(await page.getByLabel('Sample name').getAttribute('aria-invalid'), 'true')
+  await page.getByRole('button', { name: 'Fill sample' }).click()
+  const dates = await page.evaluate(() => [2, 4].map(offset => {
+    const date = new Date()
+    date.setDate(date.getDate() + offset)
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+  }))
+  await page.getByLabel('Check-in date').fill(dates[0])
+  await page.getByLabel('Check-out date').fill(dates[1])
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Confirm demo booking' }).click()
+  await page.getByText('Demo form accepted', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  assert.equal(await page.getByLabel('Sample name').inputValue(), '')
   await page.getByLabel('Website language').selectOption('kk')
   await page.evaluate(() => localStorage.setItem('hotelflow.favorites.v1', JSON.stringify({
     favoriteIds: ['almaty-hotel-01', 'astana-hotel-01'],
@@ -131,15 +151,16 @@ try {
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of paths) {
-      if (path === '/login' || path === '/profile') {
+      if (path === '/login' || path === '/profile' || path.startsWith('/booking/')) {
         await page.evaluate(path => {
-          if (path === '/profile') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
+          if (path !== '/login') localStorage.setItem('hotelflow.demo-session.v1', JSON.stringify({ id: 'demo-traveler', role: 'traveler' }))
           else localStorage.removeItem('hotelflow.demo-session.v1')
         }, path)
       }
       await page.goto(base + path)
       await page.locator('h1').waitFor()
-      if (path === '/login' || path === '/profile') assert.equal(new URL(page.url()).pathname, path)
+      if (path.startsWith('/booking/')) await page.locator('.booking-form').waitFor()
+      if (path === '/login' || path === '/profile' || path.startsWith('/booking/')) assert.equal(new URL(page.url()).pathname, path)
       if (path.startsWith('/map')) await page.locator('.hotel-map-marker').first().waitFor()
       else if (path === '/stays' || path === '/favorites') await page.locator('.listing-card').first().waitFor()
       else if (path === '/compare') await page.locator('.compare-table').waitFor()

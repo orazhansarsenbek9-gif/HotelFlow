@@ -5,6 +5,7 @@ import App from './App.jsx'
 import './styles/global.css'
 import './styles/theme.css'
 import './styles/account.css'
+import './styles/booking.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

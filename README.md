@@ -286,3 +286,18 @@ git add .
 git commit -m "Add demo login profile and protected routes"
 git push
 ```
+
+## 13 — Екінші студент: демо брондау формасы мен валидация
+
+- Нысанның жеке бетінде «Демо брондау» батырмасы, қорғалған `/booking/:id` маршруты.
+- `src/features/booking/BookingForm.jsx`: controlled inputs (text/email/date/select/checkbox), onSubmit, inline errors, түзеткенде қате жоғалады, success/reset.
+- `src/features/booking/bookingValidation.js`: күн, рұқсат етілген қонақ саны, міндетті өрістер мен example доменін тексеру.
+- «Үлгіні толтыру» батырмасы ойдан шығарылған Demo Traveler / traveler@example.com мәндерін береді; деректер серверге жіберілмейді немесе localStorage-ға сақталмайды.
+- Үш тіл, light/dark, responsive CSS.
+- `npm run check`: 106/106 тест; lint/build сәтті. Browser test жаңартылды, Chromium осы ортада қолжетімсіз.
+
+```powershell
+git add .
+git commit -m "Add controlled demo booking form and validation"
+git push
+```

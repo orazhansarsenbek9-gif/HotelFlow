@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | React бастапқы құрылым | Commit 11: ThemeContext (light/dark) және демо AuthContext, localStorage — дайын |
 | 2 | Басты бет дизайны | Commit 12: демо профиль, login/logout және ProtectedRoute — дайын |
-| 3 | 5 қала каталогы | Брондау формасы, валидация |
+| 3 | 5 қала каталогы | Commit 13: controlled демо брондау формасы, валидация — дайын |
 | 4 | Mock REST API | Қолжетімділік күнтізбесі |
 | 5 | Іздеу, сүзгі, сұрыптау; useMemo, useCallback, React.memo | Жалпы баға есебі |
 | 6 | Нысанның жеке беті, useParams | Демо брондау тарихы |
