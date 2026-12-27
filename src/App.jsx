@@ -30,7 +30,8 @@ export default function App() {
                 <Route path="map" element={<MapPage />} />
                 <Route path="favorites" element={<FavoritesPage />} />
                 <Route path="compare" element={<ComparePage />} />
-                <Route path="login" element={<LoginPage />} />
+                <Route path="login" element={<LoginPage key="login" />} />
+                <Route path="register" element={<LoginPage key="register" registering />} />
                 <Route element={<ProtectedRoute />}>
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="booking/:id" element={<BookingPage />} />

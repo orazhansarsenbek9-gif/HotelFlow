@@ -316,3 +316,18 @@ git add .
 git commit -m "Add demo availability calendar and date range validation"
 git push
 ```
+
+## 15 — Екінші студент: жалпы бағаны есептеу және login/register
+
+- `bookingPrice.js`: жарамды қолжетімді күн аралығының түн саны × бір түндік баға. Check-out күні түнге кірмейді. Қате немесе бос емес аралыққа баға шықпайды.
+- `BookingPrice.jsx`: бір түннің бағасы, түн саны, жалпы сома; үш тілдегі KZT форматы. Төлем жоқ.
+- `/login`, `/register`: controlled login/password және password confirmation, қате құпиясөз, қайталанған аккаунт, logout және ProtectedRoute. 
+- Тестілік логин: `test-traveler`; ашық ортақ оқу құпиясөзі: `HotelFlow123!`. Тіркелу кезінде `test-` префиксті жаңа логин (мысалы, `test-traveler2`) және сол ортақ құпиясөз. Жеке деректер енгізілмейді; құпиясөздер сақталмайды, серверге жіберілмейді. Тек оқу аккаунтының ID және traveler role localStorage-да. Бұл нақты қауіпсіздік механизмі емес.
+- Интерфейстегі қайталанған «демо» атаулары кәдімгі «Кіру», «Шығу», «Брондау» атауларына ауыстырылды; оқу режимі мен үлгі деректер түсіндірмесі сақталды.
+- `npm run check`: 119/119 тест, build/lint сәтті. Браузер сценарийі жаңартылды, Chromium қолжетімсіз болғандықтан қайта орындалмады.
+
+```powershell
+git add .
+git commit -m "Calculate booking totals and add practice login registration"
+git push
+```
