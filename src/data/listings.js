@@ -2,11 +2,11 @@
 import { destinations, stayTypes } from './destinations.js'
 
 const citySettings = {
-  almaty: { base: 25000, center: [43.2389, 76.8897] },
-  astana: { base: 23000, center: [51.1694, 71.4491] },
-  shymkent: { base: 16000, center: [42.3417, 69.5901] },
-  aktau: { base: 20000, center: [43.6532, 51.1975] },
-  turkistan: { base: 14500, center: [43.2973, 68.2518] },
+  almaty: { base: 25000 },
+  astana: { base: 23000 },
+  shymkent: { base: 16000 },
+  aktau: { base: 20000 },
+  turkistan: { base: 14500 },
 }
 const typeSettings = {
   hotel: { multiplier: 1, guests: [2, 3, 4], bedrooms: [1, 1, 2], amenities: ['wifi', 'breakfast'] },
@@ -37,8 +37,8 @@ export const listings = destinations.flatMap((city, cityIndex) =>
         amenities: [...features.amenities],
         image: `/images/stays/${city.id}-${type.id}-${String(number).padStart(2, '0')}.webp`,
         coordinates: {
-          lat: Number((setting.center[0] + Math.cos(angle) * distance).toFixed(5)),
-          lng: Number((setting.center[1] + Math.sin(angle) * distance).toFixed(5)),
+          lat: Number((city.center[0] + Math.cos(angle) * distance).toFixed(5)),
+          lng: Number((city.center[1] + Math.sin(angle) * distance).toFixed(5)),
         },
         isDemo: true,
       }

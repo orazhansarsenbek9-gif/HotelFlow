@@ -277,3 +277,60 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
   .detail-section, .detail-price-panel { padding: 15px; }
   .detail-stat-grid, .detail-amenity-grid { grid-template-columns: 1fr; }
 }
+
+/* Interactive map — Commit 07 */
+.map-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 14px; margin: 22px 0; }
+.map-toolbar label { display: grid; flex: 1; min-width: 170px; gap: 7px; font-size: 13px; font-weight: 650; }
+.map-toolbar select { min-height: 44px; padding: 9px 12px; background: #fff; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 15px; color: inherit; }
+.map-toolbar .detail-back { margin: 0; padding: 12px 5px; }
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 290px); gap: 18px; align-items: start; }
+.map-main { min-width: 0; }
+.map-frame { position: relative; isolation: isolate; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: #e0e9df; }
+.map-canvas { width: 100%; height: clamp(420px, 62vh, 640px); background: #e5ece5; font-family: inherit; }
+.map-controls { position: absolute; z-index: 500; right: 12px; top: 12px; display: grid; gap: 4px; background: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 2px 12px #1a392b25; }
+.map-controls button, .map-close { display: grid; place-items: center; width: 40px; height: 40px; background: white; color: var(--accent); border: 0; border-radius: 7px; cursor: pointer; }
+.map-controls button:hover, .map-close:hover { background: #e5eee8; }
+.hotel-map-marker { background: transparent; border: 0; }
+.map-marker-content { display: block; position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; border: 2px solid white; box-shadow: 0 3px 10px #15352b45; }
+.map-city-marker { font-size: 12px; font-weight: 750; background: #fff; color: #194d43; border-radius: 20px; padding: 8px 11px; }
+.hotel-map-marker:hover .map-city-marker, .hotel-map-marker:focus-visible .map-city-marker { background: #175449; color: #fff; }
+.map-stay-marker { width: 23px; height: 23px; border-radius: 50%; }
+.map-stay-marker.is-selected { width: 30px; height: 30px; outline: 3px solid #163e35; }
+.hotel-map-marker:focus-visible .map-marker-content { outline: 3px solid #b44e22; }
+.map-legend-hotel { background: #176b58; }
+.map-legend-cottage { background: #a1582e; }
+.map-legend-apartment { background: #3669a8; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin: 13px 0; color: var(--muted); }
+.map-legend span { display: inline-flex; gap: 7px; align-items: center; }
+.map-legend i, .map-list-dot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; }
+.map-sidebar { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
+.map-sidebar h2 { margin-bottom: 6px; font-size: 22px; }
+.map-sidebar p { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.map-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 480px; overflow-y: auto; }
+.map-list button { display: flex; width: 100%; align-items: center; text-align: left; gap: 10px; padding: 11px 8px; border: 1px solid var(--border); border-radius: 9px; background: white; color: inherit; cursor: pointer; font: inherit; }
+.map-list button:hover, .map-list button[aria-pressed="true"] { background: #e5eee8; border-color: #175449; }
+.map-list button > svg { color: var(--accent); flex-shrink: 0; }
+.map-list button span { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.map-list strong { font-size: 14px; }
+.map-list small { color: var(--muted); font-size: 12px; }
+.map-preview { position: relative; margin-top: 12px; display: grid; grid-template-columns: minmax(100px, 160px) minmax(0, 1fr); gap: 15px; align-items: center; background: white; border: 1px solid var(--border); border-radius: 14px; padding: 14px 40px 14px 14px; }
+.map-preview img { width: 100%; height: 132px; border-radius: 9px; object-fit: cover; }
+.map-preview h2 { font-size: 21px; margin: 4px 0; }
+.map-preview p { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+.map-preview-type { color: var(--accent); font-size: 13px; font-weight: 650; }
+.map-preview .primary-link { padding: 9px 12px; font-size: 14px; }
+.map-close { position: absolute; right: 5px; top: 5px; width: 32px; height: 32px; }
+.map-tile-error { position: absolute; left: 12px; bottom: 24px; z-index: 500; margin: 0; max-width: calc(100% - 24px); background: #fff; color: #654525; border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+@media (max-width: 760px) {
+  .map-layout { grid-template-columns: 1fr; }
+  .map-canvas { height: 440px; }
+  .map-list { max-height: 340px; }
+}
+@media (max-width: 400px) {
+  .map-toolbar label { min-width: 100%; }
+  .map-canvas { height: 380px; }
+  .map-preview { grid-template-columns: 1fr; }
+}
+/* Nearby cities need separate labels at national zoom. */
+.map-city-turkistan { transform: translate(-50%, calc(-50% - 21px)); }
+.map-city-shymkent { transform: translate(-50%, calc(-50% + 21px)); }

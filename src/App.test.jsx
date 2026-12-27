@@ -14,6 +14,7 @@ function apiResponse(items = listings) {
 
 beforeEach(() => {
   localStorage.clear()
+  vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', vi.fn().mockImplementation(async url => {
     if (url === '/api/listings') return apiResponse()
     const requested = String(url).replace('/api/listings/', '')
@@ -344,5 +345,55 @@ describe('Dynamic accommodation detail', () => {
     await screen.findByRole('heading', { name: 'Нысан туралы' })
     await userEvent.click(screen.getByRole('link', { name: 'Каталогқа қайту' }))
     expect(await screen.findByText('2 / 3 бет')).toBeInTheDocument()
+  })
+})
+
+describe('interactive map', () => {
+  it('renders five real Leaflet city markers and opens a city by clicking a marker', async () => {
+    show('/map')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    const marker = within(map).getByRole('button', { name: 'Алматы · 30 орын' })
+    expect(map.querySelectorAll('.hotel-map-marker')).toHaveLength(5)
+    await userEvent.click(marker)
+    expect(screen.getByLabelText('Қаланы таңдау')).toHaveValue('almaty')
+    expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(30)
+    await userEvent.selectOptions(screen.getByLabelText('Тұратын орын түрі'), 'cottage')
+    expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(10)
+    await userEvent.selectOptions(screen.getByLabelText('Қаланы таңдау'), '')
+    expect(map.querySelectorAll('.map-city-marker')).toHaveLength(5)
+    expect(within(map).getByRole('button', { name: 'Алматы · 10 орын' })).toBeInTheDocument()
+  })
+  it('selects a location from the list and opens its detail page', async () => {
+    show('/map?city=aktau&type=apartment')
+    const side = await screen.findByRole('complementary', { name: 'Нысанды таңдау' })
+    await userEvent.click(within(side).getAllByRole('button')[0])
+    const preview = screen.getByRole('article', { name: 'Таңдалған нысан' })
+    expect(within(side).getAllByRole('button')[0]).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(within(preview).getByRole('link', { name: 'Толығырақ' }))
+    expect(await screen.findByRole('link', { name: 'Картадан көру' })).toHaveAttribute('href', '/map?city=aktau&listing=aktau-apartment-01')
+  })
+  it('restores a location from a direct link and closes the preview', async () => {
+    show('/map?city=astana&listing=astana-hotel-02')
+    expect(await screen.findByRole('article', { name: 'Таңдалған нысан' })).toBeInTheDocument()
+    expect(document.querySelectorAll('.map-stay-marker.is-selected')).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Таңдауды жабу' }))
+    expect(screen.queryByRole('article', { name: 'Таңдалған нысан' })).not.toBeInTheDocument()
+  })
+  it('localizes the map and keeps the selected city', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en')
+    show('/map?city=shymkent')
+    expect(await screen.findByRole('region', { name: 'Interactive map' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Choose city')).toHaveValue('shymkent')
+    expect(screen.getByRole('heading', { name: 'Map', level: 1 })).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText(translate('en', 'app.language')), 'ru')
+    expect(screen.getByLabelText('Выберите город')).toHaveValue('shymkent')
+    expect(screen.getByRole('region', { name: 'Интерактивная карта' })).toBeInTheDocument()
+  })
+  it('renders an API error and retries', async () => {
+    fetch.mockResolvedValueOnce({ ok: false, status: 500 })
+    show('/map')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Орындарды жүктеу мүмкін болмады')
+    await userEvent.click(screen.getByRole('button', { name: 'Қайта жүктеу' }))
+    expect(await screen.findByRole('region', { name: 'Интерактивті карта' })).toBeInTheDocument()
   })
 })

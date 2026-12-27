@@ -1,4 +1,5 @@
 import { BedDouble, UsersRound, MapPin, Wifi, Coffee, CookingPot, CarFront } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
 
 const amenityIcons = { wifi: Wifi, breakfast: Coffee, kitchen: CookingPot, parking: CarFront }
@@ -30,6 +31,7 @@ export default function ListingFacts({ listing }) {
         <p className="detail-location"><MapPin size={18} aria-hidden="true" />
           {t(`city.${listing.cityId}.name`)} · {t(listing.areaKey)}
         </p>
+        <Link className="detail-back" to={`/map?city=${listing.cityId}&listing=${listing.id}`}>{t('map.viewLocation')}</Link>
       </section>
     </div>
   )
