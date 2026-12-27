@@ -17,7 +17,7 @@ function ListingCard({ listing, catalogSearch = '' }) {
       <div className="listing-image">
         <img src={listing.image} alt={t('listing.imageAlt', { type }) + '. ' + t(listing.descriptionKey)} width="512" height="204" loading="lazy" decoding="async" />
         <div className="listing-image-actions"><FavoriteButton listing={listing} compact /><CompareButton listing={listing} compact /></div>
-        <span className="listing-image-label">{t('listing.imageLabel')}</span>
+        {!listing.image.startsWith('data:') && !listing.image.endsWith('stay-placeholder.webp') && <span className="listing-image-label">{t('listing.imageLabel')}</span>}
       </div>
       <div className="listing-content">
         <div className="listing-meta">

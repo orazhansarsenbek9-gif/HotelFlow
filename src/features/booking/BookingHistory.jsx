@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useCatalogOverrides } from '../admin/CatalogOverridesContext.jsx'
+import { mergeCatalog } from '../admin/catalogOverrides.js'
+import { useState, useMemo } from 'react'
 import { CalendarDays, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useBookings } from './BookingsContext.jsx'
@@ -9,13 +11,15 @@ const locales = { kk: 'kk-KZ', ru: 'ru-KZ', en: 'en-GB' }
 export default function BookingHistory() {
   const { history, cancel } = useBookings()
   const { language, t } = useLanguage()
+  const { changes } = useCatalogOverrides()
+  const catalog = useMemo(() => mergeCatalog(listings, changes, language), [changes, language])
   const [pending, setPending] = useState(null)
   const formatDate = value => new Intl.DateTimeFormat(locales[language], { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))
   return <section className="booking-history" aria-labelledby="history-title">
     <h2 id="history-title">{t('history.title')}</h2>
     {!history.length ? <div className="account-panel history-empty"><CalendarDays size={28} aria-hidden="true" /><p>{t('history.empty')}</p></div> : <div className="history-list">
       {history.map(row => {
-        const listing = listings.find(item => item.id === row.listingId)
+        const listing = catalog.find(item => item.id === row.listingId)
         return <article className="account-panel history-card" key={row.id}>
           {listing && <img src={listing.image} alt="" width="160" height="120" />}
           <div className="history-details">

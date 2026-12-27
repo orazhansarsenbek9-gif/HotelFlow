@@ -72,7 +72,7 @@ export function buildSearchIndex(items) {
       ...item.amenities.map(amenity => `listing.amenity.${amenity}`),
     ]
     const text = languages.flatMap(({ code }) => keys.map(key => translate(code, key)))
-    return [item.id, normalizeSearch([item.id, ...item.amenities, ...text].join(' '))]
+    return [item.id, normalizeSearch([item.id, ...item.amenities, ...Object.values(item.names || {}), ...Object.values(item.descriptions || {}), ...text].join(' '))]
   }))
 }
 

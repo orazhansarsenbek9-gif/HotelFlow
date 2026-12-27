@@ -1,3 +1,4 @@
+import { CatalogOverridesProvider } from './features/admin/CatalogOverridesContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { BookingsProvider } from './features/booking/BookingsContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -26,6 +27,7 @@ export default function App() {
         <AuthProvider>
           <BookingsProvider>
           <FavoritesProvider>
+            <CatalogOverridesProvider>
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
@@ -44,6 +46,7 @@ export default function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
+          </CatalogOverridesProvider>
           </FavoritesProvider>
           </BookingsProvider>
         </AuthProvider>

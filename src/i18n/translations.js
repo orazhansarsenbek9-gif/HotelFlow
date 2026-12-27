@@ -32,6 +32,23 @@ const rows = {
   'auth.accountRole': ['Аккаунт түрі', 'Тип аккаунта', 'Account type'],
   'auth.ownerRole': ['Нысан иесі', 'Владелец жилья', 'Property owner'],
   'auth.roleNote': ['Иесі рөлі оқу жобасындағы басқару панелін ашады.', 'Роль владельца открывает учебную панель управления.', 'The owner role opens the practice management panel.'],
+  'admin.create': ["Нысан қосу", "Добавить объект", "Add property"],
+  'admin.edit': ["Өзгерту", "Редактировать", "Edit"],
+  'admin.delete': ["Жою", "Удалить", "Delete"],
+  'admin.confirmDelete': ["Нысанды каталогтан жою керек пе?", "Удалить объект из каталога?", "Remove this property from the catalog?"],
+  'admin.confirm': ["Иә, жою", "Да, удалить", "Yes, delete"],
+  'admin.close': ["Бас тарту", "Отмена", "Cancel"],
+  'admin.name': ["Атауы", "Название", "Name"],
+  'admin.description': ["Сипаттамасы", "Описание", "Description"],
+  'admin.photo': ["Нысан суреті", "Фото объекта", "Property photo"],
+  'admin.save': ["Сақтау", "Сохранить", "Save"],
+  'admin.saved': ["Нысан сақталды.", "Объект сохранён.", "Property saved."],
+  'admin.deleted': ["Нысан жойылды.", "Объект удалён.", "Property removed."],
+  'admin.invalid': ["Атау, сипаттама және сандық мәндерді тексеріңіз.", "Проверьте название, описание и числовые значения.", "Check the name, description and numeric values."],
+  'admin.storageError': ["Сақтау жады толы немесе қолжетімсіз.", "Хранилище заполнено или недоступно.", "Storage is full or unavailable."],
+  'admin.imageError': ["220 KB дейінгі JPEG, PNG немесе WebP суретін таңдаңыз.", "Выберите JPEG, PNG или WebP до 220 KB.", "Choose a JPEG, PNG or WebP image up to 220 KB."],
+  'admin.activeDelete': ["Белсенді брондаулар бар. Алдымен олардан бас тартыңыз.", "Есть активные бронирования. Сначала отмените их.", "Active bookings exist. Cancel them first."],
+  'admin.activeEdit': ["Белсенді брондау бар: қаланы, түрін немесе қажетті сыйымдылықты өзгертуге болмайды.", "При активной заявке нельзя менять город, тип или уменьшать необходимую вместимость.", "An active booking prevents changes to city, type or required capacity."],
   'admin.title': ['Басқару панелі', 'Панель управления', 'Admin panel'],
   'admin.note': ['Жергілікті оқу деректері: нысандар, өтінімдер және үлгі брондау сомасы.', 'Локальные учебные данные: жильё, заявки и пример суммы бронирований.', 'Local practice data: properties, requests and sample booking value.'],
   'admin.denied': ['Қолжетімділік шектелген', 'Доступ ограничен', 'Access restricted'],
@@ -320,6 +337,7 @@ export const translations = Object.fromEntries(
 )
 
 export function translate(language, key, values = {}) {
+  if (key.startsWith('literal:')) return key.slice(8)
   const template = translations[language]?.[key] ?? translations.kk[key] ?? key
   return template.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match)
 }

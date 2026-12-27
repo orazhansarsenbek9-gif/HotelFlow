@@ -9,11 +9,13 @@ export function FavoritesProvider({ children }) {
   const toggleCompare = useCallback(id => setSaved(old => ({ ...old, compareIds: toggleSavedId(old.compareIds, id, COMPARE_LIMIT) })), [])
   const clearCompare = useCallback(() => setSaved(old => ({ ...old, compareIds: [] })), [])
 
+  const removeSaved = useCallback(id => setSaved(old => ({ favoriteIds: old.favoriteIds.filter(x => x !== id), compareIds: old.compareIds.filter(x => x !== id) })), [])
+
   useEffect(() => {
     try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(saved)) } catch { /* storage may be disabled */ }
   }, [saved])
 
-  const value = useMemo(() => ({ ...saved, toggleFavorite, toggleCompare, clearCompare }), [saved, toggleFavorite, toggleCompare, clearCompare])
+  const value = useMemo(() => ({ ...saved, toggleFavorite, toggleCompare, clearCompare, removeSaved }), [saved, toggleFavorite, toggleCompare, clearCompare, removeSaved])
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>
 }
 

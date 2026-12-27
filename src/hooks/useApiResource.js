@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 const loading = key => ({ key, status: 'loading', data: null, error: null })
 
 // Common request lifecycle for both catalog collections and individual listings.
-export function useApiResource(load, key) {
+export function useApiResource(load, key, enabled = true) {
   const [state, setState] = useState(() => loading(key))
   const [attempt, setAttempt] = useState(0)
   const retry = useCallback(() => {
@@ -12,6 +12,7 @@ export function useApiResource(load, key) {
   }, [key])
 
   useEffect(() => {
+    if (!enabled) return undefined
     const controller = new AbortController()
     let active = true
     setState(loading(key))
@@ -38,7 +39,7 @@ export function useApiResource(load, key) {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [load, key, attempt])
+  }, [load, key, attempt, enabled])
 
   // Never show a previous listing while the next route is loading.
   const current = state.key === key ? state : loading(key)

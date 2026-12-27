@@ -23,7 +23,7 @@ export default function ListingHero({ listing }) {
       </header>
       <figure className="detail-photo">
         <img src={listing.image} alt={t('listing.imageAlt', { type }) + '. ' + t(listing.descriptionKey)} fetchpriority="high" />
-        <figcaption>{t('listing.imageLabel')}</figcaption>
+        {!listing.image.startsWith('data:') && !listing.image.endsWith('stay-placeholder.webp') && <figcaption>{t('listing.imageLabel')}</figcaption>}
       </figure>
     </>
   )

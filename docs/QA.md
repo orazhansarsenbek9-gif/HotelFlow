@@ -114,3 +114,11 @@ Vitest құрамында selector, API contract, data, state unit-тестте�
 - Guest redirect, traveler denial, session/account role mismatch, owner registration және профильден басқару, city/type/query, admin booking status filtering және cancel, статистиканың тек белсенді өтінімдерді есептеуі.
 - Бұрынғы 124 тест сақталды. Browser script 78 viewport / 28 axe scan және owner panel journey үшін жаңартылды; Chromium бұл ортада қолжетімсіз, аудит орындалмады.
 - Admin дерегі — браузердегі оқу дерегі; нақты ұйымдағы иесінің құқығы мен серверлік авторизация емес.
+
+## Commit 18 қосымша тексерісі
+
+- 135/135 Vitest, 13 test files; lint/build сәтті.
+- Нысан жасау → бағаны өзгерту → қайта ашу → ағылшын тіліне көшу → басқа тілде іздеу → жою → 404 сынағы.
+- Белсенді брондау жоюға кедергі болады; өтінімнен бас тартылған соң нысан жойылады және таңдаулылар/салыстыру тазаланады.
+- Catalog overlay unit tests: баға валидациясы, карта деректерін біріктіру, жарамсыз storage және сурет.
+- Chromium қолжетімсіз: нақты браузердегі жаңа редактор мен responsive көрінісі қолмен тексерілмеген.

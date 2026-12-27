@@ -26,3 +26,18 @@
 .admin-denied { max-width: 560px; margin: 30px auto; }
 @media(max-width: 760px) { .admin-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } .admin-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width: 480px) { .admin-filters { grid-template-columns: 1fr; } .admin-listing { grid-template-columns: 66px minmax(0,1fr); gap: 10px; } .admin-listing img { width: 66px; height: 64px; } .admin-listing strong { grid-column: 2; } .admin-booking { grid-template-columns: 1fr; } .admin-booking-state { justify-items: start; } }
+
+/* Owner catalog editor */
+.admin-toolbar { display:flex; justify-content:flex-end; margin: 16px 0; }
+.admin-editor { display:grid; gap:16px; padding:20px; margin:16px 0; border:1px solid currentColor; border-radius:16px; }
+.admin-editor-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; }
+.admin-editor fieldset { min-width:0; border:1px solid #81948b70; border-radius:10px; padding:12px; }
+.admin-editor textarea { width:100%; resize:vertical; font:inherit; color:inherit; background:transparent; border:1px solid #81948b; border-radius:8px; padding:10px; }
+.admin-editor .booking-field { min-width:0; }
+.admin-amenities, .admin-editor-actions, .admin-listing-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.admin-listing-actions { grid-column:1 / -1; justify-content:flex-end; }
+.admin-photo { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.admin-photo img { width:128px; height:86px; object-fit:cover; border-radius:8px; }
+.admin-photo input { max-width:100%; }
+.admin-notice { padding:10px; border-radius:8px; border:1px solid #81948b; }
+.admin-delete { color:#a92d2d; }

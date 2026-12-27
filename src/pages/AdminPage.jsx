@@ -1,3 +1,5 @@
+import ListingEditor from '../features/admin/ListingEditor.jsx'
+import { useCatalogOverrides } from '../features/admin/CatalogOverridesContext.jsx'
 import { useMemo, useState } from 'react'
 import { Building2, CalendarCheck, CalendarX, Wallet, ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -14,6 +16,10 @@ export default function AdminPage() {
   const { language, t } = useLanguage()
   const { items, status, retry } = useListings()
   const { adminBookings, ownerCancel } = useBookings()
+  const { saveListing, deleteListing } = useCatalogOverrides()
+  const [editor, setEditor] = useState(null)
+  const [deleteId, setDeleteId] = useState(null)
+  const [notice, setNotice] = useState(null)
   const [tab, setTab] = useState('listings')
   const [city, setCity] = useState('')
   const [type, setType] = useState('')
@@ -31,7 +37,7 @@ export default function AdminPage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount)
   const shown = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-  const changeTab = value => { setTab(value); setPage(1); setPending(null) }
+  const changeTab = value => { setTab(value); setPage(1); setPending(null); setEditor(null); setDeleteId(null); setNotice(null) }
   const metrics = [
     { text: 'admin.properties', value: totals.listings, Icon: Building2 },
     { text: 'admin.active', value: totals.active, Icon: CalendarCheck },
@@ -47,6 +53,13 @@ export default function AdminPage() {
         <button type="button" aria-pressed={tab === 'listings'} onClick={() => changeTab('listings')}>{t('admin.properties')}</button>
         <button type="button" aria-pressed={tab === 'bookings'} onClick={() => changeTab('bookings')}>{t('history.title')}</button>
       </div>
+      {tab === 'listings' && status === 'success' && <div className="admin-toolbar"><button className="account-primary" type="button" onClick={() => { setEditor({ item: null }); setNotice(null); setDeleteId(null) }}>{t('admin.create')}</button></div>}
+      {editor && <ListingEditor key={editor.item?.id || 'new'} item={editor.item} onClose={() => setEditor(null)} onSave={(values, id) => {
+        const error = saveListing(values, id)
+        if (!error) { setEditor(null); setNotice({ text: 'admin.saved' }); setQuery(''); setCity(''); setType(''); setPage(1) }
+        return error
+      }} />}
+      {notice && <p role={notice.error ? 'alert' : 'status'} className="admin-notice">{t(notice.text)}</p>}
       <div className="admin-filters">
         <div className="booking-field"><label htmlFor="admin-city">{t('admin.city')}</label><select id="admin-city" value={city} onChange={e => { setCity(e.target.value); setPage(1) }}><option value="">{t('admin.all')}</option>{destinations.map(item => <option key={item.id} value={item.id}>{t('city.' + item.id + '.name')}</option>)}</select></div>
         {tab === 'listings' ? <>
@@ -58,6 +71,10 @@ export default function AdminPage() {
         <p className="admin-count" aria-live="polite">{t('admin.results')}: {filtered.length}</p>
         {shown.length === 0 ? <p>{t('admin.empty')}</p> : tab === 'listings' ? <div className="admin-list">{shown.map(item => <article className="admin-listing" key={item.id}>
           <img src={item.image} width="90" height="66" alt="" loading="lazy" /><div><h3><Link to={'/stays/' + item.id}>{t(item.nameKey)}</Link></h3><p>{t('city.' + item.cityId + '.name')} · {t('type.' + item.typeId + '.title')}</p><span>{item.id}</span></div><strong>{money(item.pricePerNight)} <small>{t('listing.night')}</small></strong>
+          <div className="admin-listing-actions">
+            <button type="button" className="account-secondary" onClick={() => { setEditor({ item }); setDeleteId(null); setNotice(null) }}>{t('admin.edit')}</button>
+            {deleteId === item.id ? <div className="history-confirm"><p>{t('admin.confirmDelete')}</p><div><button type="button" className="account-secondary" onClick={() => { const error = deleteListing(item.id); setNotice({ text: error || 'admin.deleted', error: !!error }); setDeleteId(null) }}>{t('admin.confirm')}</button><button type="button" className="account-secondary" onClick={() => setDeleteId(null)}>{t('admin.close')}</button></div></div> : <button type="button" className="account-secondary admin-delete" onClick={() => { setDeleteId(item.id); setEditor(null); setNotice(null) }}>{t('admin.delete')}</button>}
+          </div>
         </article>)}</div> : <div className="admin-list">{shown.map(row => {
           const item = listingById.get(row.listingId)
           return <article className="admin-booking" key={row.id}>
