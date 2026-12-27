@@ -18,27 +18,27 @@ describe('HotelFlow initial routes', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Жолға шық\.\s*Өз орныңды тап\./)
     expect(screen.getAllByRole('article')).toHaveLength(3)
   })
-  it('navigates to the catalogue placeholder', async () => {
+  it('navigates to the catalog', async () => {
     show()
     await userEvent.click(screen.getByRole('link', { name: 'Каталогқа өту' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Тұратын орындар')
     expect(screen.getByRole('link', { name: 'Тұратын орындар' })).toHaveAttribute('aria-current', 'page')
   })
-  it('passes the selected city to the catalogue preview', async () => {
+  it('passes the selected city to the catalog', async () => {
     show()
     await userEvent.selectOptions(screen.getByLabelText('Қай қалаға барасыз?'), 'aktau')
     await userEvent.click(screen.getByRole('button', { name: 'Орындарды көру' }))
-    expect(screen.getByText('Ақтау', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Ақтау')
   })
   it('opens a city from the five destination cards', async () => {
     show()
     await userEvent.click(screen.getByRole('link', { name: /Түркістан/ }))
-    expect(screen.getByText('Түркістан', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('Таңдалған қала:', { exact: true })).toHaveTextContent('Түркістан')
   })
   it('passes the chosen accommodation type', async () => {
     show()
     await userEvent.click(screen.getByRole('link', { name: 'Коттедждер бөлімін ашу' }))
-    expect(screen.getByText('Коттедждер', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('Таңдалған түрі:', { exact: true })).toHaveTextContent('Коттедждер')
   })
   it('opens the map preview', async () => {
     show()
@@ -76,7 +76,7 @@ describe('HotelFlow localization', () => {
     expect(screen.getByLabelText('Where are you going?')).toHaveValue('aktau')
     await user.click(screen.getByRole('button', { name: 'Browse stays' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Stays')
-    expect(screen.getByText('Aktau', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('Selected city:', { exact: true })).toHaveTextContent('Aktau')
   })
   it('remembers language on remount and translates the 404 page', async () => {
     const current = show()
@@ -100,5 +100,42 @@ describe('HotelFlow localization', () => {
       expect(Object.values(translations[locale]).every(value => typeof value === 'string' && value.trim())).toBe(true)
     }
     expect(translate('en', 'types.open', { name: 'Hotels' })).toBe('Browse Hotels')
+  })
+})
+
+describe('Catalog interactions', () => {
+  it('renders all 150 listings in pages of 12', () => {
+    show('/stays')
+    expect(screen.getByText('150 орын табылды')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(12)
+    expect(screen.getByText('1 / 13 бет')).toBeInTheDocument()
+  })
+  it('combines city and type navigation', async () => {
+    show('/stays?city=astana')
+    expect(screen.getByText('30 орын табылды')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Пәтерлер' }))
+    expect(screen.getByText('10 орын табылды')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+    expect(screen.getByRole('link', { name: 'Пәтерлер' })).toHaveAttribute('aria-current', 'page')
+  })
+  it('moves to the next page and shows only remaining results on the last page', async () => {
+    const view = show('/stays?city=shymkent')
+    const firstTitle = screen.getAllByRole('heading', { level: 2 })[0].textContent
+    await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
+    expect(screen.getByText('2 / 3 бет')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 })[0].textContent).not.toBe(firstTitle)
+    await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
+    expect(screen.getAllByRole('article')).toHaveLength(6)
+    expect(screen.getByText('3 / 3 бет')).toBeInTheDocument()
+    view.unmount()
+  })
+  it('translates resident catalog content without losing selection', async () => {
+    show('/stays?city=turkistan&type=hotel')
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByText('10 stays found')).toBeInTheDocument()
+    expect(screen.getByText('Selected city:', { exact: true })).toHaveTextContent('Turkistan')
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+    expect(screen.getAllByText('/ night')).toHaveLength(10)
+    expect(screen.getByText(/listings, prices, ratings and locations are fictional/)).toBeInTheDocument()
   })
 })
