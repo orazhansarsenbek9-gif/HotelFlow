@@ -1,6 +1,6 @@
 # HotelFlow — екі тапсырма файлы бойынша сәйкестік
 
-Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 19-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
+Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 20-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
 
 | Талап | Ағымдағы жағдай / жоспар |
 |---|---|
@@ -54,3 +54,25 @@
 - Commit 17: owner/traveler рөлдері, OwnerRoute, /admin, нысан және брондау тізімдері, сүзгі, статистика, жергілікті бас тарту. Рөлді оқу тіркелуі кезінде таңдауға болады, серверлік әкімші құқығы емес.
 - Commit 18: нысан CRUD, үш тілдегі атау/сипаттама, controlled форма, шағын сурет, валидация, жергілікті сақтау, белсенді брондауды қорғау. Mock API базасы өзгермейді.
 - Commit 19: пікірлер контексті, жұлдыздық бағалау, бақыланатын форма, пайдаланушының өз пікірін өзгерту/жою, localStorage, рейтинг орташа мәні, үш тіл, тесттер.
+
+- Commit 20: брондау сақтау қатесін дұрыс көрсету, қосымша regression тесттер, CSS қорғанысы, 144/144 Vitest, lint/build, HTTP smoke және CI конфигурациясы, қорытынды README.
+- Соңғы тексерілмеген бөліктер: нақты Chromium/axe/Lighthouse өлшеуі, GitHub commit/PR және CI run, PDF есеп пен слайдтар. Бұлар код пакетімен автоматты орындалмайды. Қараңыз: docs/FINAL-CHECKLIST.md.
+
+## Commit 22 — соңғы салыстыру және нақты статус
+
+| F | Статус | Дәлел |
+|---|---|---|
+| F1 | Код дайын | Layout, Header, Footer, ListingCard, CatalogTabs, CatalogFilters, CatalogFeedback, BookingForm және т.б. |
+| F2 | Код дайын | useState арқылы қала, таңдаулылар, басқару сүзгілері және форма; каталог URL-да іздеу/сүзгі/сұрыптауды сақтайды |
+| F3 | Код дайын | useApiResource, AbortController, timeout cleanup; localStorage; document.title |
+| F4 | Код дайын | 7 Provider және custom context hooks |
+| F5 | Код дайын | BrowserRouter, 11 маршрут + 404, ProtectedRoute, OwnerRoute, NavLink, useNavigate, useParams, useSearchParams |
+| F6 | Түзетілді | BookingForm және LoginPage жарамсыз кезде submit disabled; touched, inline errors, aria-describedby; booking success/reset |
+| F7 | Түзетілді | Home DestinationGrid loading/error/retry/empty; қалған каталог/деталь/карта request states бар |
+| F8 | Код дайын | useApiResource екі hook арқылы бірнеше бетте қолданылады |
+| F9 | Код дайын | React.memo, useMemo, useCallback, React.lazy, суреттерді lazy loading |
+| F10 | Код дайын | CatalogTabGroup + CatalogTabGroup.Item |
+| F11 | CSS дайын; қайта аудит керек | 360/768/1280 браузерлік тексеріс міндетті |
+| F12 | Құрылым дайын; қайта аудит керек | Семантика, alt, label, ARIA, фокус; соңғы Lighthouse 90+, contrast 4.5:1 және тек keyboard walkthrough нақты өлшенеді |
+
+148/148 Vitest; 0 ESLint error/warning; production build және HTTP smoke сәтті. Қолданылмаған екі модуль алынды. Соңғы нұсқаның нақты браузер нәтижесі бұл ортада расталмаған. GitHub PR, тең үлес, скриншот, PDF 4–6 бет және 8–10 слайд бөлек орындалады.

@@ -9,7 +9,7 @@ export function readBookings(raw) {
     const seen = new Set()
     return rows.filter(row => {
       if (!row || typeof row.id !== 'string' || seen.has(row.id) || typeof row.ownerId !== 'string' ||
-        !/^[a-z0-9-]+$/.test(row.listingId) || !isCalendarDate(row.arrival) || !isCalendarDate(row.departure) ||
+        typeof row.listingId !== 'string' || !/^[a-z0-9-]{1,100}$/.test(row.listingId) || !isCalendarDate(row.arrival) || !isCalendarDate(row.departure) ||
         row.departure <= row.arrival || !Number.isSafeInteger(row.nights) || row.nights < 1 || row.nights > 365 ||
         (Date.parse(row.departure + 'T00:00:00Z') - Date.parse(row.arrival + 'T00:00:00Z')) / 86400000 !== row.nights ||
         !Number.isSafeInteger(row.nightlyRate) || row.nightlyRate < 1 || row.total !== row.nights * row.nightlyRate ||

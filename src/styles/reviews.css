@@ -43,3 +43,6 @@
 .review-empty { color:var(--muted); }
 .listing-rating small,.detail-rating small { font-size:12px; }
 @media(max-width:420px) { .review-form { padding:10px; } .review-stars { gap:1px; } .review-stars label { width:39px; height:44px; } }
+.reviews-section, .review-form, .review-comment, .review-card-heading > div { min-width:0; }
+.review-actions button { max-width:100%; white-space:normal; }
+.review-card-stars { flex-wrap:wrap; }

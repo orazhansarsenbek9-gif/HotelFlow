@@ -27,3 +27,6 @@
   .profile-identity > button { grid-column: 1 / -1; }
   .profile-links { grid-template-columns: 1fr; }
 }
+.profile-identity h2, .history-heading h3 { overflow-wrap:anywhere; }
+
+.account-primary:disabled { opacity:.65; cursor:not-allowed; background:var(--action-bg); color:var(--on-action); }

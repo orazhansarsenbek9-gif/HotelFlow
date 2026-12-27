@@ -130,3 +130,34 @@ Vitest құрамында selector, API contract, data, state unit-тестте�
 - Иесі аккаунтында пікір формасы жоқ; үш тілдегі интерфейс.
 - Unit tests: жұлдыз/мәтін валидациясы, бүлінген сақтау, қайталанған пікірлер, нысандардың оқшаулануы, орташа және бастапқы рейтинг.
 - Жаңа интерфейстің нақты Chromium визуалдық тексерісі орындалмады.
+
+## Commit 20 қорытынды тексерісі
+
+| Тексеріс | Нәтиже |
+|---|---|
+| Vitest | 144/144, 14 test files |
+| ESLint | өтті, 0 error / 0 warning |
+| Vite build | өтті |
+| Production HTTP smoke | 12 SPA маршрут, 6 API тексерісі, 150 бірегей сурет жолы + placeholder |
+| Жаңа regression | сақтау қатесінде жалған брондау/бас тарту көрсетілмейді; retry; malformed listing ID |
+| Browser test script | CRUD және пікір сценарийі қосылды; нақты орындау мүмкін болмады |
+| 360/768/1280, axe, Lighthouse | Commit 20 үшін нақты браузерде қайта өлшенбеді: Chromium executable жоқ |
+| GitHub Actions | конфигурация қосылды; GitHub-та нақты іске қосылғаны тексерілмеді |
+
+Браузер аудитін өз компьютерінде Chrome/Edge және production preview арқылы орындау керек. HTTP smoke нақты JavaScript рендеринг тексерісін алмастырмайды.
+
+## Commit 21 — қала фотокарточкалары
+
+- 146/146 Vitest, lint/build сәтті.
+- 5 жергілікті WebP иллюстрациясы (512×512), қаланың дұрыс сілтемесі, API дерегінен есептелетін сан, тіл ауыстыру және API қатесіндегі мәтін тексерілді.
+- HTTP smoke: 12 SPA маршрут, 6 API тексерісі, 150 нысан суреті, placeholder және 5 қала суреті сәтті жүктелді.
+- Жаңа дизайн нақты браузерде визуалды тексерілмеді (Chromium бинарі жоқ).
+
+## Commit 22 — екі талаптар файлы бойынша түзетулер
+
+- 148/148 Vitest (14 test files), ESLint 0 error/warning, Vite production build.
+- F6: жарамсыз брондау, кіру, тіркелу кезінде submit disabled; түзетілгенде қайта қосылады. Touched field inline errors, aria-invalid/aria-describedby, reset, success және бос емес күндер сақталды.
+- F7: Home city counts loading, error, retry, empty; бес қала карточкасы қате кезінде жоғалмайды, жалған сан көрсетілмейді.
+- HTTP smoke: 12 SPA route, 6 API тексерісі, 150 unique listing images + placeholder + 5 city images.
+- Browser script жаңа disabled submit flow-ға бейімделді. Chromium wrapper бар, бірақ орындалатын Chromium бинарі жоқ, сондықтан browser, viewport, axe, Lighthouse нәтижесі алынбады.
+- 2 қолданылмайтын файл жойылды. ZIP overlay көшіргенде ескі ComingSoonPage.jsx және testAccounts.js жеке жойылуы қажет.

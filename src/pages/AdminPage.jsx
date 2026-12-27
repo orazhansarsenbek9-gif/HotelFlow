@@ -80,7 +80,7 @@ export default function AdminPage() {
           return <article className="admin-booking" key={row.id}>
             <div><h3>{item ? <Link to={'/stays/' + item.id}>{t(item.nameKey)}</Link> : row.listingId}</h3><p>{formatDate(row.arrival)} – {formatDate(row.departure)}</p><p>{t('booking.guests')}: {row.guests} · {t('booking.nights')}: {row.nights}</p></div>
             <div className="admin-booking-state"><span className={'history-badge ' + row.status}>{t('history.' + row.status)}</span><strong>{money(row.total)}</strong>
-              {row.status === 'confirmed' && (pending === row.id ? <div className="history-confirm"><p>{t('history.confirmCancel')}</p><div><button type="button" className="account-secondary" onClick={() => { ownerCancel(row.id); setPending(null) }}>{t('history.confirm')}</button><button type="button" className="account-secondary" onClick={() => setPending(null)}>{t('history.keep')}</button></div></div> : <button type="button" className="account-secondary" onClick={() => setPending(row.id)}>{t('history.cancel')}</button>)}
+              {row.status === 'confirmed' && (pending === row.id ? <div className="history-confirm"><p>{t('history.confirmCancel')}</p><div><button type="button" className="account-secondary" onClick={() => { const saved = ownerCancel(row.id); setNotice(saved ? null : { text: 'history.storageError', error: true }); if (saved) setPending(null) }}>{t('history.confirm')}</button><button type="button" className="account-secondary" onClick={() => setPending(null)}>{t('history.keep')}</button></div></div> : <button type="button" className="account-secondary" onClick={() => setPending(row.id)}>{t('history.cancel')}</button>)}
             </div>
           </article>
         })}</div>}

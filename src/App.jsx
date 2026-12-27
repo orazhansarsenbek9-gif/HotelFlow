@@ -27,30 +27,32 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <BookingsProvider>
-          <FavoritesProvider>
-            <CatalogOverridesProvider>
-            <ReviewsProvider>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<HomePage />} />
-                <Route path="stays" element={<CatalogPreviewPage />} />
-                <Route path="stays/:id" element={<ListingDetailPage />} />
-                <Route path="map" element={<MapPage />} />
-                <Route path="favorites" element={<FavoritesPage />} />
-                <Route path="compare" element={<ComparePage />} />
-                <Route path="login" element={<LoginPage key="login" />} />
-                <Route path="register" element={<LoginPage key="register" registering />} />
-                <Route element={<ProtectedRoute />}>
-                  <Route path="profile" element={<ProfilePage />} />
-                  <Route path="booking/:id" element={<BookingPage />} />
-                  <Route element={<OwnerRoute />}><Route path="admin" element={<AdminPage />} /></Route>
-                </Route>
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-            </Routes>
-          </ReviewsProvider>
-          </CatalogOverridesProvider>
-          </FavoritesProvider>
+            <FavoritesProvider>
+              <CatalogOverridesProvider>
+                <ReviewsProvider>
+                  <Routes>
+                    <Route element={<Layout />}>
+                      <Route index element={<HomePage />} />
+                      <Route path="stays" element={<CatalogPreviewPage />} />
+                      <Route path="stays/:id" element={<ListingDetailPage />} />
+                      <Route path="map" element={<MapPage />} />
+                      <Route path="favorites" element={<FavoritesPage />} />
+                      <Route path="compare" element={<ComparePage />} />
+                      <Route path="login" element={<LoginPage key="login" />} />
+                      <Route path="register" element={<LoginPage key="register" registering />} />
+                      <Route element={<ProtectedRoute />}>
+                        <Route path="profile" element={<ProfilePage />} />
+                        <Route path="booking/:id" element={<BookingPage />} />
+                        <Route element={<OwnerRoute />}>
+                          <Route path="admin" element={<AdminPage />} />
+                        </Route>
+                      </Route>
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Route>
+                  </Routes>
+                </ReviewsProvider>
+              </CatalogOverridesProvider>
+            </FavoritesProvider>
           </BookingsProvider>
         </AuthProvider>
       </ThemeProvider>

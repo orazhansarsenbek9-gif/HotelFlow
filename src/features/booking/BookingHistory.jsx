@@ -14,9 +14,11 @@ export default function BookingHistory() {
   const { changes } = useCatalogOverrides()
   const catalog = useMemo(() => mergeCatalog(listings, changes, language), [changes, language])
   const [pending, setPending] = useState(null)
+  const [saveError, setSaveError] = useState(false)
   const formatDate = value => new Intl.DateTimeFormat(locales[language], { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))
   return <section className="booking-history" aria-labelledby="history-title">
     <h2 id="history-title">{t('history.title')}</h2>
+    {saveError && <p role="alert" className="booking-error">{t('history.storageError')}</p>}
     {!history.length ? <div className="account-panel history-empty"><CalendarDays size={28} aria-hidden="true" /><p>{t('history.empty')}</p></div> : <div className="history-list">
       {history.map(row => {
         const listing = catalog.find(item => item.id === row.listingId)
@@ -28,7 +30,7 @@ export default function BookingHistory() {
             <p><CalendarDays size={16} aria-hidden="true" />{formatDate(row.arrival)} – {formatDate(row.departure)}</p>
             <p>{t('booking.nights')}: {row.nights} · {t('booking.guests')}: {row.guests}</p>
             <strong>{formatListingPrice(row.total, language)} ₸</strong>
-            {row.status === 'confirmed' && (pending === row.id ? <div className="history-confirm"><p>{t('history.confirmCancel')}</p><div><button className="account-secondary" type="button" onClick={() => { cancel(row.id); setPending(null) }}>{t('history.confirm')}</button><button className="account-secondary" type="button" onClick={() => setPending(null)}>{t('history.keep')}</button></div></div> : <button className="account-secondary history-cancel" type="button" onClick={() => setPending(row.id)}><X size={17} aria-hidden="true" />{t('history.cancel')}</button>)}
+            {row.status === 'confirmed' && (pending === row.id ? <div className="history-confirm"><p>{t('history.confirmCancel')}</p><div><button className="account-secondary" type="button" onClick={() => { const saved = cancel(row.id); setSaveError(!saved); if (saved) setPending(null) }}>{t('history.confirm')}</button><button className="account-secondary" type="button" onClick={() => setPending(null)}>{t('history.keep')}</button></div></div> : <button className="account-secondary history-cancel" type="button" onClick={() => { setSaveError(false); setPending(row.id) }}><X size={17} aria-hidden="true" />{t('history.cancel')}</button>)}
           </div>
         </article>
       })}

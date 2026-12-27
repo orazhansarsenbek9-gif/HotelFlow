@@ -41,3 +41,12 @@
 .admin-photo input { max-width:100%; }
 .admin-notice { padding:10px; border-radius:8px; border:1px solid #81948b; }
 .admin-delete { color:#a92d2d; }
+
+/* Final narrow-screen and dark-theme safeguards for owner-entered text. */
+.admin-page, .admin-content, .admin-editor, .admin-list, .admin-booking-state { min-width:0; }
+.admin-listing h3, .admin-booking h3, .admin-listing strong, .admin-booking strong { overflow-wrap:anywhere; }
+.admin-photo label { flex:1 1 180px; min-width:0; }
+.admin-editor textarea { max-width:100%; }
+.admin-editor-actions button, .admin-listing-actions button { max-width:100%; white-space:normal; }
+[data-theme="dark"] .admin-delete { color:#ffb4a8; }
+@media(max-width:480px) { .admin-editor { padding:12px; } .admin-editor fieldset { padding:9px; } }

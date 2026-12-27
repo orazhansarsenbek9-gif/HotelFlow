@@ -11,3 +11,7 @@ describe('local booking history data', () => {
   })
   it('rejects corrupt storage', () => expect(readBookings('broken')).toEqual([]))
 })
+
+it('ignores malformed listing IDs without discarding valid bookings', () => {
+  expect(readBookings(JSON.stringify([{ ...row, id: 'bad1', listingId: null }, { ...row, id: 'bad2', listingId: 123 }, { ...row, id: 'bad3', listingId: ['fake'] }, row]))).toEqual([row])
+})
