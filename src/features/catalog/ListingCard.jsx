@@ -1,3 +1,4 @@
+import { FavoriteButton, CompareButton } from '../favorites/ListingActions.jsx'
 import { memo } from 'react'
 import { ArrowRight, BedDouble, MapPin, Star, UsersRound } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
@@ -15,6 +16,7 @@ function ListingCard({ listing, catalogSearch = '' }) {
     <article className="listing-card">
       <div className="listing-image">
         <img src={listing.image} alt={t('listing.imageAlt', { type }) + '. ' + t(listing.descriptionKey)} width="512" height="204" loading="lazy" decoding="async" />
+        <div className="listing-image-actions"><FavoriteButton listing={listing} compact /><CompareButton listing={listing} compact /></div>
         <span className="listing-image-label">{t('listing.imageLabel')}</span>
       </div>
       <div className="listing-content">

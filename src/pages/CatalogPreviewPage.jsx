@@ -9,6 +9,7 @@ import CatalogTabs from '../features/catalog/CatalogTabs.jsx'
 import CatalogFilters from '../features/catalog/CatalogFilters.jsx'
 import { readCatalogParams, catalogParams, catalogUrl, defaultFilters, buildSearchIndex, filterAndSortListings } from '../features/catalog/catalogFilters.js'
 import CatalogPagination from '../features/catalog/CatalogPagination.jsx'
+import { CompareShortcut } from '../features/favorites/ListingActions.jsx'
 import ListingCard from '../features/catalog/ListingCard.jsx'
 
 const cityOptions = [{ id: '', label: 'home.allCities' }, ...destinations.map(city => ({ id: city.id, label: `city.${city.id}.name` }))]
@@ -43,6 +44,7 @@ export default function CatalogPage() {
         <CatalogTabs label="catalog.cityFilter" options={cityOptions} value={cityId} linkFor={id => catalogUrl({ ...filters, cityId: id })} />
         <CatalogTabs label="catalog.typeFilter" options={typeOptions} value={typeId} linkFor={id => catalogUrl({ ...filters, typeId: id })} />
       </div>
+      <CompareShortcut />
       <CatalogFilters filters={filters} onChange={changeFilters} onReset={resetFilters} />
       {status === 'success' && <div className="catalog-summary" aria-live="polite">
         <strong>{t('catalog.count', { count: matches.length })}</strong>

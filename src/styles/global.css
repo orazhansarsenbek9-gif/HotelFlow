@@ -363,3 +363,41 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
 .map-city-shymkent::before { top: auto; bottom: calc(100% + 7px); }
 .hotel-map-marker:hover .map-city-marker::after, .hotel-map-marker:focus-visible .map-city-marker::after { border-top-color: #175449; }
 .hotel-map-marker:hover .map-city-shymkent::after, .hotel-map-marker:focus-visible .map-city-shymkent::after { border-bottom-color: #175449; }
+
+/* Commit 09 — reusable save/compare controls */
+.nav-count { min-width: 19px; height: 19px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 12px; background: var(--accent); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+.listing-image-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 7px; }
+.saved-action { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 10px 12px; border: 1px solid #d0ded6; border-radius: 9px; background: #fff; color: #23463e; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.saved-action:hover:not(:disabled) { background: #e9f2ed; border-color: #175449; }
+.saved-action.is-compact { padding: 0; height: 42px; width: 42px; flex: 0 0 42px; box-shadow: 0 2px 8px #213b3522; }
+.saved-action.favorite-action.is-active { background: #fff0f0; border-color: #c96272; color: #af2744; }
+.saved-action.compare-action.is-active { background: #175449; color: #fff; border-color: #175449; }
+.saved-action:disabled { opacity: .58; cursor: not-allowed; }
+.listing-image-actions .saved-action:focus-visible { outline-offset: 1px; }
+.detail-saved-actions { display: grid; gap: 8px; margin: 16px 0 10px; }
+.map-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.compare-shortcut { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; padding: 10px 14px; background: #e9f2ea; border: 1px solid var(--border); border-radius: 10px; color: #23463e; font-size: 13px; }
+.compare-shortcut .primary-link { padding: 9px 13px; white-space: nowrap; font-size: 13px; }
+.saved-count { font-weight: 650; color: var(--accent); }
+.saved-notice { line-height: 1.5; color: var(--muted); margin: 14px 0; }
+.compare-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 20px 0; }
+.compare-toolbar .detail-back { margin: 0; }
+.compare-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); background: #fff; border-radius: 15px; }
+.compare-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; }
+.compare-table th, .compare-table td { padding: 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; }
+.compare-table th:last-child, .compare-table td:last-child { border-right: 0; }
+.compare-table tbody tr:last-child th, .compare-table tbody tr:last-child td { border-bottom: 0; }
+.compare-table th:first-child { min-width: 150px; background: #f3f7f3; position: sticky; left: 0; z-index: 1; font-size: 14px; }
+.compare-table th:not(:first-child), .compare-table td { min-width: 190px; font-size: 14px; overflow-wrap: anywhere; }
+.compare-table thead th:not(:first-child) { font-size: 15px; }
+.compare-table thead img { display: block; width: 100%; aspect-ratio: 1.65; object-fit: cover; border-radius: 9px; margin-bottom: 12px; }
+.compare-table thead a { display: block; line-height: 1.4; color: var(--accent); }
+.compare-column-actions { display: flex; gap: 7px; margin-top: 10px; }
+.compare-table td strong { color: var(--accent); font-size: 17px; }
+.compare-table small { font-size: 12px; }
+.compare-best { display: block; font-weight: 650; color: var(--accent); font-size: 12px; margin-top: 5px; }
+@media (max-width: 480px) {
+  .compare-table th:first-child { min-width: 110px; max-width: 110px; padding: 10px; overflow-wrap: anywhere; }
+  .compare-table th:not(:first-child), .compare-table td { min-width: 170px; padding: 10px; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

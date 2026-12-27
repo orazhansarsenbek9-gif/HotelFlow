@@ -1,6 +1,6 @@
 # HotelFlow — екі тапсырма файлы бойынша сәйкестік
 
-Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 08-дегі жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
+Қосымша құжат: «Требования к финальному проекту_6703.docx», SFT6311 Front-end Development. Бұл тізім бастапқы тапсырманы алмастырмайды. Commit 09-дағы жағдай мен аяқталатын кезеңдер бөлек көрсетілген.
 
 | Талап | Ағымдағы жағдай / жоспар |
 |---|---|
@@ -9,7 +9,7 @@
 | useEffect, REST, cleanup, localStorage | Mock API, AbortController, таймерді тазарту, тіл сақтау — дайын. |
 | Динамикалық document.title | Басты бет, каталог, нысанның жеке беті (атауы және қаласы), карта, таңдаулылар және 404 — дайын; жаңа маршруттарға қосылады. |
 | ThemeContext (light/dark, localStorage) | Жоспар: 2-студент, 1-кезең. |
-| AuthContext немесе CartContext/AppContext | Жоспар: 2-студент, 1-кезең AuthContext; 1-студент, 9-кезең FavoritesContext. Қазір LanguageContext бар (қосымша). |
+| AuthContext немесе CartContext/AppContext | Жоспар: 2-студент, 1-кезең AuthContext; 1-студент, 9-кезең FavoritesContext — дайын: useFavorites, localStorage және 4 нысанға дейін салыстыру. LanguageContext те бар (қосымша). |
 | BrowserRouter, Routes, NavLink, Link | Дайын. |
 | Dynamic detail useParams | Commit 06 — дайын: /stays/:id, useParams, жеке REST сұрауы және 404. |
 | Форма маршруты, ProtectedRoute | Жоспар: 2-студент, 2–3-кезең. Демо авторизация, нақты құпиясөз/төлем деректері сұралмайды. |
@@ -34,3 +34,5 @@
 - Mock API күйі loading/success/error болып бөлінеді; AbortController компонент жабылғанда ескі сұрауды тоқтатады.
 - Іздеу мен сүзгілеу API-дан бір рет алынған дерек үстінде орындалады; кез келген сүзгі ауысқанда бет 1-ге қайтады.
 - Тесттерді `npm run check` арқылы іске қосыңыз.
+
+- Commit 09: /favorites және /compare маршруттары, FavoritesProvider арқылы ортақ күй, контекстің memoized value-і, useCallback әрекеттері, localStorage-та тек ID-лер сақталады.

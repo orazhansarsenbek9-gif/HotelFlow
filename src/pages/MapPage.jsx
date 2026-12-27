@@ -1,3 +1,4 @@
+import { FavoriteButton, CompareButton, CompareShortcut } from '../features/favorites/ListingActions.jsx'
 import { useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, MapPin, X } from 'lucide-react'
@@ -46,6 +47,7 @@ export default function MapPage() {
         </label>
         <Link className="detail-back" to={`/stays?${mapParams({ cityId, typeId, maxPrice })}`}>{t('nav.stays')} <ArrowRight size={17} /></Link>
       </div>
+      <CompareShortcut />
       {status !== 'success' ? <CatalogFeedback status={status} retry={retry} /> : (
         <div className="map-layout">
           <div className="map-main">
@@ -59,7 +61,8 @@ export default function MapPage() {
                 <h2>{t(selected.nameKey)}</h2>
                 <p><MapPin size={16} /> {t(`city.${selected.cityId}.name`)} · {t(selected.areaKey)}</p>
                 <div className="map-preview-price"><strong>{formatListingPrice(selected.pricePerNight, language)} ₸</strong> <span>{t('listing.night')}</span></div>
-                <Link className="primary-link" to={`/stays/${selected.id}`}>{t('detail.view')} <ArrowRight size={17} /></Link>
+                <div className="map-preview-actions"><FavoriteButton listing={selected} compact /><CompareButton listing={selected} compact />
+                <Link className="primary-link" to={`/stays/${selected.id}`}>{t('detail.view')} <ArrowRight size={17} /></Link></div>
               </div>
               <button className="map-close" aria-label={t('map.closeSelection')} onClick={() => chooseStay('')} type="button"><X size={20} /></button>
             </article>}

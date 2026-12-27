@@ -7,6 +7,7 @@ import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
 import { translations, translate } from './i18n/translations.js'
 
 import { listings } from './data/listings.js'
+import { FAVORITES_STORAGE_KEY } from './features/favorites/favoritesState.js'
 import { formatListingPrice } from './features/detail/listingFormatting.js'
 
 function apiResponse(items = listings) {
@@ -454,5 +455,73 @@ describe('map price labels', () => {
     await userEvent.selectOptions(screen.getByLabelText(translate('en', 'app.language')), 'ru')
     expect(map.querySelector('.map-city-almaty .map-marker-price').textContent).toBe('от ' + formatListingPrice(min, 'ru') + ' ₸')
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('favorites and comparison', () => {
+  const getNav = () => screen.getByRole('navigation', { name: 'Негізгі мәзір' })
+  it('saves two stays in catalog and removes one from favorites', async () => {
+    show('/stays?city=almaty&type=hotel')
+    const cards = await screen.findAllByRole('article')
+    for (const card of cards.slice(0, 2)) await userEvent.click(within(card).getByRole('button', { name: 'Таңдаулыларға қосу' }))
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual(['almaty-hotel-01', 'almaty-hotel-02'])
+    await userEvent.click(within(getNav()).getByRole('link', { name: 'Таңдаулылар' }))
+    const saved = await screen.findAllByRole('article')
+    expect(saved).toHaveLength(2)
+    await userEvent.click(within(saved[0]).getByRole('button', { name: 'Таңдаулылардан алып тастау' }))
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual(['almaty-hotel-02'])
+  })
+  it('persists favorites across remount and shares state with detail', async () => {
+    const first = show('/stays/almaty-hotel-01')
+    await userEvent.click(await screen.findByRole('button', { name: 'Таңдаулыларға қосу' }))
+    first.unmount()
+    show('/favorites')
+    const item = await screen.findByRole('article')
+    expect(within(item).getByRole('button', { name: 'Таңдаулылардан алып тастау' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(item).getByRole('link')).toHaveAttribute('href', '/stays/almaty-hotel-01')
+  })
+  it('shares map selection with favorites and comparison', async () => {
+    show('/map?city=astana&listing=astana-hotel-02')
+    const preview = await screen.findByRole('article', { name: 'Таңдалған нысан' })
+    await userEvent.click(within(preview).getByRole('button', { name: 'Таңдаулыларға қосу' }))
+    await userEvent.click(within(preview).getByRole('button', { name: 'Салыстыруға қосу' }))
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY))).toEqual({ favoriteIds: ['astana-hotel-02'], compareIds: ['astana-hotel-02'] })
+  })
+  it('limits comparison to four, opens the table, removes a column and clears it', async () => {
+    show('/stays?city=almaty&type=hotel')
+    const cards = await screen.findAllByRole('article')
+    for (const card of cards.slice(0, 4)) await userEvent.click(within(card).getByRole('button', { name: 'Салыстыруға қосу' }))
+    expect(within(cards[4]).getByRole('button', { name: 'Салыстыруға қосу' })).toBeDisabled()
+    expect(within(cards[0]).getByRole('button', { name: 'Салыстырудан алып тастау' })).toBeEnabled()
+    await userEvent.click(within(getNav()).getByRole('link', { name: 'Салыстыру' }))
+    const table = await screen.findByRole('table', { name: 'Нысандарды салыстыру кестесі' })
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(5)
+    expect(within(table).getAllByRole('rowheader')).toHaveLength(8)
+    const price = Math.min(...listings.slice(0, 4).map(item => item.pricePerNight))
+    expect(table.querySelector('.compare-best').parentElement.textContent).toContain(formatListingPrice(price, 'kk') + ' ₸')
+    await userEvent.click(within(table).getAllByRole('button', { name: 'Салыстырудан алып тастау' })[0])
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+    await userEvent.click(screen.getByRole('button', { name: 'Салыстыруды тазарту' }))
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).compareIds).toEqual([])
+  })
+  it('restores comparison, changes language and keeps the same IDs', async () => {
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ favoriteIds: [], compareIds: ['almaty-hotel-01', 'aktau-apartment-01'] }))
+    show('/compare')
+    await screen.findByRole('table')
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByRole('heading', { name: 'Compare', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Accommodation comparison table' })).toBeInTheDocument()
+    expect(document.title).toBe('Compare · HotelFlow')
+    await userEvent.selectOptions(screen.getByLabelText('Website language'), 'ru')
+    expect(screen.getByRole('heading', { name: 'Сравнение', level: 1 })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).compareIds).toEqual(['almaty-hotel-01', 'aktau-apartment-01'])
+  })
+  it('recovers from corrupt saved storage', async () => {
+    localStorage.setItem(FAVORITES_STORAGE_KEY, '{broken')
+    show('/favorites')
+    expect(screen.getByRole('heading', { name: 'Әзірге сақталған орындар жоқ' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)).favoriteIds).toEqual([])
   })
 })

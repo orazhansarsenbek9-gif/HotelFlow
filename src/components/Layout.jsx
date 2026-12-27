@@ -9,7 +9,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   useEffect(() => {
     if (/^\/stays\/[^/]+\/?$/.test(pathname)) return
-    const routes = { '/stays': 'nav.stays', '/map': 'nav.map', '/favorites': 'nav.favorites' }
+    const routes = { '/stays': 'nav.stays', '/map': 'nav.map', '/favorites': 'nav.favorites', '/compare': 'nav.compare' }
     document.title = pathname === '/' ? t('app.title') : `${t(routes[pathname.replace(/\/$/, '')] || 'notFound.title')} · HotelFlow`
   }, [pathname, t])
   return (

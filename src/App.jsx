@@ -5,22 +5,27 @@ import HomePage from './pages/HomePage.jsx'
 import CatalogPreviewPage from './pages/CatalogPreviewPage.jsx'
 import ListingDetailPage from './pages/ListingDetailPage.jsx'
 import MapPage from './pages/MapPage.jsx'
-import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import FavoritesPage from './pages/FavoritesPage.jsx'
+import ComparePage from './pages/ComparePage.jsx'
+import { FavoritesProvider } from './features/favorites/FavoritesContext.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 export default function App() {
   return (
     <LanguageProvider>
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="stays" element={<CatalogPreviewPage />} />
-        <Route path="stays/:id" element={<ListingDetailPage />} />
-        <Route path="map" element={<MapPage />} />
-        <Route path="favorites" element={<ComingSoonPage titleKey="nav.favorites" descriptionKey="favorites.preview" />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+      <FavoritesProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="stays" element={<CatalogPreviewPage />} />
+            <Route path="stays/:id" element={<ListingDetailPage />} />
+            <Route path="map" element={<MapPage />} />
+            <Route path="favorites" element={<FavoritesPage />} />
+            <Route path="compare" element={<ComparePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </FavoritesProvider>
     </LanguageProvider>
   )
 }

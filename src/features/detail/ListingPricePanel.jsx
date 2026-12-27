@@ -1,3 +1,4 @@
+import { FavoriteButton, CompareButton, CompareShortcut } from '../favorites/ListingActions.jsx'
 import { ArrowRight, BedDouble, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
@@ -15,6 +16,8 @@ export default function ListingPricePanel({ listing }) {
         <li><UsersRound size={19} aria-hidden="true" />{t('listing.guests', { count: listing.guests })}</li>
         <li><BedDouble size={19} aria-hidden="true" />{t('listing.bedrooms', { count: listing.bedrooms })}</li>
       </ul>
+      <div className="detail-saved-actions"><FavoriteButton listing={listing} /><CompareButton listing={listing} /></div>
+      <CompareShortcut />
       <Link className="primary-link detail-similar-link" to={`/stays?${params.toString()}`}>{t('detail.similar')}<ArrowRight size={18} aria-hidden="true" /></Link>
     </aside>
   )
