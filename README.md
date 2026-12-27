@@ -132,3 +132,20 @@ git add .
 git commit -m "Integrate mock REST API with loading error and retry states"
 git push
 ```
+
+## 05 — Іздеу, сүзгілеу, сұрыптау
+
+- Атауы, қала, түр, аймақ, сипаттама және ыңғайлылықтар бойынша үш тілде іздеу.
+- Мин/макс тәуліктік баға, ең төмен рейтинг, қонақтар саны, Wi-Fi, таңғы ас, ас үй, тұрақ.
+- Сұрыптау: ұсынылған, баға өсуі/кемуі, рейтинг.
+- URL query параметрлері: city, type, q, min, max, rating, guests, amenity, sort, page.
+- Сүзгі өзгертуде бірінші бетке қайту, тазарту, баға диапазонын тексеру, бос нәтиже.
+- useMemo: үш тілдегі индекс және сүзілген/сұрыпталған нәтиже; бет ауыстырғанда қайта есептелмейді.
+- useCallback: сүзгі callback-тері; React.memo: ListingCard; динамикалық document.title.
+- Екінші талаптар файлының аудиті: docs/REQUIREMENTS.md.
+
+```powershell
+git add .
+git commit -m "Add multilingual search filters and catalog sorting"
+git push
+```

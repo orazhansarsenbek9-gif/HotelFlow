@@ -1,9 +1,10 @@
+import { memo } from 'react'
 import { BedDouble, MapPin, Star, UsersRound } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
 
 const localeCodes = { kk: 'kk-KZ', ru: 'ru-KZ', en: 'en-KZ' }
 
-export default function ListingCard({ listing }) {
+function ListingCard({ listing }) {
   const { language, t } = useLanguage()
   const type = t(`listing.type.${listing.typeId}`)
   const city = t(`city.${listing.cityId}.name`)
@@ -33,3 +34,5 @@ export default function ListingCard({ listing }) {
     </article>
   )
 }
+
+export default memo(ListingCard)

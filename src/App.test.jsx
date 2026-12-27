@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App.jsx'
@@ -131,10 +131,10 @@ describe('Catalog interactions', () => {
   it('moves to the next page and shows only remaining results on the last page', async () => {
     const view = show('/stays?city=shymkent')
     await screen.findByText('30 орын табылды')
-    const firstTitle = screen.getAllByRole('heading', { level: 2 })[0].textContent
+    const firstTitle = within(screen.getAllByRole('article')[0]).getByRole('heading', { level: 2 }).textContent
     await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
     expect(screen.getByText('2 / 3 бет')).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 2 })[0].textContent).not.toBe(firstTitle)
+    expect(within(screen.getAllByRole('article')[0]).getByRole('heading', { level: 2 }).textContent).not.toBe(firstTitle)
     await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
     expect(screen.getAllByRole('article')).toHaveLength(6)
     expect(screen.getByText('3 / 3 бет')).toBeInTheDocument()
@@ -202,5 +202,62 @@ describe('REST catalog states', () => {
     await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
     expect(screen.getByText('30 stays found')).toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Search, filters and sort UI', () => {
+  it('searches by name without another API request and clears all filters', async () => {
+    show('/stays')
+    await screen.findByText('150 орын табылды')
+    await userEvent.type(screen.getByLabelText('Орындарды іздеу'), 'Көкжиек')
+    expect(screen.getByText('15 орын табылды')).toBeInTheDocument()
+    expect(within(screen.getAllByRole('article')[0]).getByRole('heading', { level: 2 })).toHaveTextContent('Көкжиек')
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Сүзгілерді тазарту' }))
+    expect(screen.getByText('150 орын табылды')).toBeInTheDocument()
+    expect(screen.getByLabelText('Орындарды іздеу')).toHaveValue('')
+  })
+  it('retains filter parameters while navigating cities and changing language', async () => {
+    show('/stays?type=hotel&rating=4.5&sort=priceAsc')
+    await screen.findAllByRole('article')
+    await userEvent.click(screen.getByRole('link', { name: 'Астана' }))
+    expect(screen.getByLabelText('Ең төменгі рейтинг')).toHaveValue('4.5')
+    expect(screen.getByLabelText('Сұрыптау')).toHaveValue('priceAsc')
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(screen.getByLabelText('Minimum rating')).toHaveValue('4.5')
+    expect(screen.getByLabelText('Sort by')).toHaveValue('priceAsc')
+    expect(screen.getByText('Selected city:', { exact: true })).toHaveTextContent('Astana')
+    expect(document.title).toBe('Stays · HotelFlow')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('applies price validation and recovers when ranges are corrected', async () => {
+    show('/stays?min=90000&max=10000')
+    expect(await screen.findByRole('heading', { name: 'Орын табылмады' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Ең төменгі баға ең жоғары бағадан аспауы керек.')
+    expect(screen.getByLabelText('Бағасы, ₸ бастап')).toHaveAttribute('aria-invalid', 'true')
+    await userEvent.clear(screen.getByLabelText('Бағасы, ₸ бастап'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
+  })
+  it('sorts results and resets to first page when a filter changes', async () => {
+    show('/stays?page=4')
+    await screen.findByText('4 / 13 бет')
+    await userEvent.selectOptions(screen.getByLabelText('Сұрыптау'), 'priceAsc')
+    expect(screen.getByText('1 / 13 бет')).toBeInTheDocument()
+    const prices = screen.getAllByRole('article').map(card => Number(card.querySelector('.listing-price strong').textContent.replace(/\D/g, '')))
+    expect(prices).toEqual([...prices].sort((a,b) => a-b))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Тұрақ' }))
+    expect(screen.getByText('50 орын табылды')).toBeInTheDocument()
+    expect(screen.getByText('1 / 5 бет')).toBeInTheDocument()
+  })
+  it('keeps query, amenities, price and sort when moving to a new page', async () => {
+    show('/stays?q=hotel&amenity=wifi&max=50000&sort=priceDesc')
+    await screen.findByText('50 орын табылды')
+    await userEvent.click(screen.getByRole('link', { name: 'Келесі' }))
+    expect(screen.getByText('2 / 5 бет')).toBeInTheDocument()
+    expect(screen.getByLabelText('Орындарды іздеу')).toHaveValue('hotel')
+    expect(screen.getByLabelText('Бағасы, ₸ дейін')).toHaveValue('50000')
+    expect(screen.getByRole('checkbox', { name: 'Wi-Fi' })).toBeChecked()
+    expect(screen.getByLabelText('Сұрыптау')).toHaveValue('priceDesc')
   })
 })

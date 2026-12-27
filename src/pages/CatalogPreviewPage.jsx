@@ -1,10 +1,13 @@
+import { useMemo, useCallback } from 'react'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { useSearchParams } from 'react-router-dom'
 import { destinations, stayTypes } from '../data/destinations.js'
-import { selectListings, paginateListings } from '../features/catalog/catalogSelectors.js'
+import { paginateListings } from '../features/catalog/catalogSelectors.js'
 import { useListings } from '../hooks/useListings.js'
 import CatalogFeedback from '../features/catalog/CatalogFeedback.jsx'
-import CatalogTabs, { catalogUrl } from '../features/catalog/CatalogTabs.jsx'
+import CatalogTabs from '../features/catalog/CatalogTabs.jsx'
+import CatalogFilters from '../features/catalog/CatalogFilters.jsx'
+import { readCatalogParams, catalogParams, catalogUrl, defaultFilters, buildSearchIndex, filterAndSortListings } from '../features/catalog/catalogFilters.js'
 import CatalogPagination from '../features/catalog/CatalogPagination.jsx'
 import ListingCard from '../features/catalog/ListingCard.jsx'
 
@@ -13,12 +16,22 @@ const typeOptions = [{ id: '', label: 'catalog.allTypes' }, ...stayTypes.map(typ
 
 export default function CatalogPage() {
   const { t } = useLanguage()
-  const [params] = useSearchParams()
-  const cityId = destinations.find(item => item.id === params.get('city'))?.id || ''
-  const typeId = stayTypes.find(item => item.id === params.get('type'))?.id || ''
+  const [params, setParams] = useSearchParams()
+  // Page navigation must not repeat the full search and sort.
+  const filterParams = new URLSearchParams(params)
+  filterParams.delete('page')
+  const filterQuery = filterParams.toString()
+  const filters = useMemo(() => readCatalogParams(new URLSearchParams(filterQuery)), [filterQuery])
+  const { cityId, typeId } = filters
   const { status, items, retry } = useListings()
-  const matches = selectListings(items, { cityId, typeId })
+  const searchIndex = useMemo(() => buildSearchIndex(items), [items])
+  const matches = useMemo(() => filterAndSortListings(items, filters, searchIndex), [items, filters, searchIndex])
   const pageData = paginateListings(matches, params.get('page'))
+
+  const changeFilters = useCallback((patch, replace = false) => {
+    setParams(catalogParams({ ...filters, ...patch }), { replace })
+  }, [filters, setParams])
+  const resetFilters = useCallback(() => setParams(catalogParams(defaultFilters)), [setParams])
 
   return (
     <section className="catalog-page" aria-labelledby="catalog-title">
@@ -27,9 +40,10 @@ export default function CatalogPage() {
         <p>{t('catalog.subtitle')} <span className="catalog-demo-label">{t('catalog.demoLabel')}</span></p>
       </header>
       <div className="catalog-navigation">
-        <CatalogTabs label="catalog.cityFilter" options={cityOptions} value={cityId} linkFor={id => catalogUrl(id, typeId)} />
-        <CatalogTabs label="catalog.typeFilter" options={typeOptions} value={typeId} linkFor={id => catalogUrl(cityId, id)} />
+        <CatalogTabs label="catalog.cityFilter" options={cityOptions} value={cityId} linkFor={id => catalogUrl({ ...filters, cityId: id })} />
+        <CatalogTabs label="catalog.typeFilter" options={typeOptions} value={typeId} linkFor={id => catalogUrl({ ...filters, typeId: id })} />
       </div>
+      <CatalogFilters filters={filters} onChange={changeFilters} onReset={resetFilters} />
       {status === 'success' && <div className="catalog-summary" aria-live="polite">
         <strong>{t('catalog.count', { count: matches.length })}</strong>
         {cityId && <span>{t('catalog.selectedCity')} <strong>{t(`city.${cityId}.name`)}</strong></span>}
@@ -38,7 +52,7 @@ export default function CatalogPage() {
       {status === 'success' && matches.length > 0 ? (
         <>
           <div className="listing-grid">{pageData.items.map(listing => <ListingCard key={listing.id} listing={listing} />)}</div>
-          <CatalogPagination page={pageData.page} totalPages={pageData.totalPages} linkFor={number => catalogUrl(cityId, typeId, number)} />
+          <CatalogPagination page={pageData.page} totalPages={pageData.totalPages} linkFor={number => catalogUrl(filters, number)} />
         </>
       ) : (
         <CatalogFeedback status={status} retry={retry} empty={matches.length === 0} />
