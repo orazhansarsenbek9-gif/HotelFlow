@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Plus, Minus, Maximize } from 'lucide-react'
+import { formatListingPrice } from '../detail/listingFormatting.js'
 import { useLanguage } from '../../i18n/LanguageContext.jsx'
 
 const countryCenter = [48, 66]
@@ -10,7 +11,17 @@ const testMode = import.meta.env.MODE === 'test'
 function addMarker(layer, coordinates, label, content, variant, selected, onClick) {
   const element = document.createElement('span')
   element.className = `map-marker-content ${variant}${selected ? ' is-selected' : ''}`
-  element.textContent = content
+  if (typeof content === 'string') {
+    element.textContent = content
+  } else {
+    const cityName = document.createElement('span')
+    cityName.className = 'map-marker-city-name'
+    cityName.textContent = content.name
+    const cityPrice = document.createElement('strong')
+    cityPrice.className = 'map-marker-price'
+    cityPrice.textContent = content.price
+    element.append(cityName, cityPrice)
+  }
   const marker = L.marker(coordinates, {
     icon: L.divIcon({ className: 'hotel-map-marker', html: element, iconSize: [1, 1], iconAnchor: [0, 0] }),
     title: label, alt: label, keyboard: true, riseOnHover: true,
@@ -26,7 +37,7 @@ function addMarker(layer, coordinates, label, content, variant, selected, onClic
 }
 
 export default function InteractiveMap({ cities, stays, cityId, selectedId, onCity, onStay }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const container = useRef(null)
   const mapRef = useRef(null)
   const markersRef = useRef(null)
@@ -67,7 +78,7 @@ export default function InteractiveMap({ cities, stays, cityId, selectedId, onCi
     const coordinates = cityId
       ? stays.map(item => [item.coordinates.lat, item.coordinates.lng])
       : cities.map(item => item.center)
-    if (coordinates.length > 1) map.fitBounds(coordinates, { padding: [40, 40], maxZoom: cityId ? 13 : 5, animate: false })
+    if (coordinates.length > 1) map.fitBounds(coordinates, { padding: cityId ? [46, 30] : [55, 65], maxZoom: cityId ? 14 : 5, animate: false })
     else map.setView(coordinates[0] || city?.center || countryCenter, cityId ? 12 : 4, { animate: false })
   }, [cities, stays, cityId])
 
@@ -86,16 +97,19 @@ export default function InteractiveMap({ cities, stays, cityId, selectedId, onCi
     layer.clearLayers()
     if (!cityId) {
       cities.forEach(city => {
-        const label = `${t(`city.${city.id}.name`)} · ${t('map.count', { count: city.count })}`
-        addMarker(layer, city.center, label, label, `map-city-marker map-city-${city.id}`, false, () => onCity(city.id))
+        const name = t(`city.${city.id}.name`)
+        const price = city.minPrice === null ? t('map.noPrice') : t('map.fromPrice', { price: formatListingPrice(city.minPrice, language) })
+        const label = `${name} · ${t('map.count', { count: city.count })} · ${price}`
+        addMarker(layer, city.center, label, { name, price }, `map-city-marker map-city-${city.id}${city.count === 0 ? ' map-city-empty' : ''}`, false, () => onCity(city.id))
       })
     } else {
       stays.forEach(stay => {
-        const label = `${t(stay.nameKey)} · ${t(`listing.type.${stay.typeId}`)}`
-        addMarker(layer, [stay.coordinates.lat, stay.coordinates.lng], label, ' ', `map-stay-marker map-legend-${stay.typeId}`, stay.id === selectedId, () => onStay(stay.id))
+        const price = `${formatListingPrice(stay.pricePerNight, language)} ₸`
+        const label = `${t(stay.nameKey)} · ${t(`listing.type.${stay.typeId}`)} · ${price} ${t('listing.night')}`
+        addMarker(layer, [stay.coordinates.lat, stay.coordinates.lng], label, price, `map-stay-marker map-legend-${stay.typeId}`, stay.id === selectedId, () => onStay(stay.id))
       })
     }
-  }, [cities, stays, cityId, selectedId, onCity, onStay, t])
+  }, [cities, stays, cityId, selectedId, onCity, onStay, t, language])
 
   return (
     <div className="map-frame">

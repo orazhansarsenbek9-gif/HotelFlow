@@ -334,3 +334,32 @@ select:focus-visible { outline: 3px solid #b44e22; outline-offset: 3px; }
 /* Nearby cities need separate labels at national zoom. */
 .map-city-turkistan { transform: translate(-50%, calc(-50% - 21px)); }
 .map-city-shymkent { transform: translate(-50%, calc(-50% + 21px)); }
+
+/* Commit 08: price tags use the same data and currency as the catalog. */
+.map-city-marker { display: grid; gap: 3px; text-align: center; padding: 8px 12px; border-radius: 12px; border-color: #fff; line-height: 1.2; }
+.map-marker-city-name { font-size: 12px; font-weight: 650; }
+.map-marker-price { font-size: 14px; color: #175449; font-variant-numeric: tabular-nums; }
+.hotel-map-marker:hover .map-marker-price, .hotel-map-marker:focus-visible .map-marker-price { color: white; }
+.map-city-empty .map-marker-price { color: #52635d; font-weight: 500; font-size: 12px; }
+.map-city-turkistan { transform: translate(-50%, calc(-50% - 30px)); }
+.map-city-shymkent { transform: translate(-50%, calc(-50% + 30px)); }
+.map-stay-marker { display: block; width: max-content; height: auto; padding: 5px 9px; font-size: 12px; line-height: 1.15; font-variant-numeric: tabular-nums; font-weight: 750; color: #fff; border-radius: 16px; }
+.map-stay-marker.is-selected { width: max-content; height: auto; outline: 3px solid #163e35; background: #173e34; }
+.hotel-map-marker:hover .map-stay-marker, .hotel-map-marker:focus-visible .map-stay-marker { outline: 2px solid #173e34; }
+.map-nightly-hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.map-list button .map-list-price { flex-shrink: 0; max-width: 88px; white-space: normal; text-align: right; color: var(--accent); font-size: 13px; font-variant-numeric: tabular-nums; }
+.map-list button > svg:last-child { display: none; }
+.map-preview-price { color: var(--accent); margin-bottom: 10px; }
+.map-preview-price strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.map-preview-price span { font-size: 13px; color: var(--muted); }
+.map-toolbar label { min-width: 150px; }
+@media (max-width: 400px) { .map-toolbar label { min-width: 100%; } .map-city-marker { padding: 6px 8px; } .map-marker-price { font-size: 12px; } }
+/* City price cards point at the geographic anchor rather than covering it. */
+.map-city-marker { transform: translate(-50%, calc(-100% - 9px)); }
+.map-city-marker::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 7px solid transparent; border-top-color: white; border-bottom: 0; }
+.map-city-marker::before { content: ""; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border-radius: 50%; background: #175449; border: 2px solid white; }
+.map-city-shymkent { transform: translate(-50%, 10px); }
+.map-city-shymkent::after { top: auto; bottom: 100%; border-top: 0; border-bottom: 7px solid white; }
+.map-city-shymkent::before { top: auto; bottom: calc(100% + 7px); }
+.hotel-map-marker:hover .map-city-marker::after, .hotel-map-marker:focus-visible .map-city-marker::after { border-top-color: #175449; }
+.hotel-map-marker:hover .map-city-shymkent::after, .hotel-map-marker:focus-visible .map-city-shymkent::after { border-bottom-color: #175449; }

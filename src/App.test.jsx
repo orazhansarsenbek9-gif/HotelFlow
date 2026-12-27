@@ -7,6 +7,7 @@ import { LANGUAGE_STORAGE_KEY } from './i18n/LanguageContext.jsx'
 import { translations, translate } from './i18n/translations.js'
 
 import { listings } from './data/listings.js'
+import { formatListingPrice } from './features/detail/listingFormatting.js'
 
 function apiResponse(items = listings) {
   return { ok: true, json: async () => ({ items, total: items.length }) }
@@ -352,7 +353,7 @@ describe('interactive map', () => {
   it('renders five real Leaflet city markers and opens a city by clicking a marker', async () => {
     show('/map')
     const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
-    const marker = within(map).getByRole('button', { name: 'Алматы · 30 орын' })
+    const marker = within(map).getByRole('button', { name: /^Алматы · 30 орын ·/ })
     expect(map.querySelectorAll('.hotel-map-marker')).toHaveLength(5)
     await userEvent.click(marker)
     expect(screen.getByLabelText('Қаланы таңдау')).toHaveValue('almaty')
@@ -361,7 +362,7 @@ describe('interactive map', () => {
     expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(10)
     await userEvent.selectOptions(screen.getByLabelText('Қаланы таңдау'), '')
     expect(map.querySelectorAll('.map-city-marker')).toHaveLength(5)
-    expect(within(map).getByRole('button', { name: 'Алматы · 10 орын' })).toBeInTheDocument()
+    expect(within(map).getByRole('button', { name: /^Алматы · 10 орын ·/ })).toBeInTheDocument()
   })
   it('selects a location from the list and opens its detail page', async () => {
     show('/map?city=aktau&type=apartment')
@@ -395,5 +396,63 @@ describe('interactive map', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Орындарды жүктеу мүмкін болмады')
     await userEvent.click(screen.getByRole('button', { name: 'Қайта жүктеу' }))
     expect(await screen.findByRole('region', { name: 'Интерактивті карта' })).toBeInTheDocument()
+  })
+})
+
+describe('map price labels', () => {
+  it('displays the minimum of every city on the map and changes it with the category', async () => {
+    show('/map')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    function expectCityPrices(typeId) {
+      for (const cityId of ['almaty', 'astana', 'shymkent', 'aktau', 'turkistan']) {
+        const price = Math.min(...listings.filter(item => item.cityId === cityId && (!typeId || item.typeId === typeId)).map(item => item.pricePerNight))
+        expect(map.querySelector('.map-city-' + cityId + ' .map-marker-price').textContent).toBe(formatListingPrice(price, 'kk') + ' ₸ бастап')
+      }
+    }
+    expectCityPrices('')
+    await userEvent.selectOptions(screen.getByLabelText('Тұратын орын түрі'), 'cottage')
+    expectCityPrices('cottage')
+  })
+  it('matches each marker price to its API listing and shows selection price', async () => {
+    show('/map?city=aktau&type=hotel')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    const markerPrices = Array.from(map.querySelectorAll('.map-stay-marker'), marker => marker.textContent)
+    const matches = listings.filter(item => item.cityId === 'aktau' && item.typeId === 'hotel')
+    expect(markerPrices).toEqual(matches.map(item => formatListingPrice(item.pricePerNight, 'kk') + ' ₸'))
+    await userEvent.click(map.querySelector('.map-stay-marker'))
+    const preview = screen.getByRole('article', { name: 'Таңдалған нысан' })
+    expect(preview.querySelector('.map-preview-price strong').textContent).toBe(markerPrices[0])
+    expect(map.querySelector('.map-stay-marker.is-selected').textContent).toBe(markerPrices[0])
+  })
+  it('filters by URL budget, keeps it when choosing a city and passes it to catalog', async () => {
+    show('/map?type=hotel&max=20000')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    expect(screen.getByLabelText('Тәуліктік бюджет')).toHaveValue('20000')
+    await userEvent.selectOptions(screen.getByLabelText('Қаланы таңдау'), 'aktau')
+    const count = listings.filter(item => item.cityId === 'aktau' && item.typeId === 'hotel' && item.pricePerNight <= 20000).length
+    expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(count)
+    expect(screen.getByLabelText('Тәуліктік бюджет')).toHaveValue('20000')
+    expect(within(document.querySelector('.map-toolbar')).getByRole('link', { name: 'Тұратын орындар' })).toHaveAttribute('href', '/stays?city=aktau&type=hotel&max=20000')
+    await userEvent.selectOptions(screen.getByLabelText('Тәуліктік бюджет'), '')
+    expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(10)
+  })
+  it('displays unavailable city and empty city for a tight budget', async () => {
+    show('/map?type=cottage&max=10000')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    expect(map.querySelectorAll('.map-city-empty')).toHaveLength(5)
+    expect(map.querySelector('.map-city-almaty .map-marker-price')).toHaveTextContent('Орын жоқ')
+    await userEvent.selectOptions(screen.getByLabelText('Қаланы таңдау'), 'almaty')
+    expect(map.querySelectorAll('.map-stay-marker')).toHaveLength(0)
+    expect(screen.getByText('Орын табылмады')).toBeInTheDocument()
+  })
+  it('reformats city price when changing language without refetching', async () => {
+    show('/map')
+    const map = await screen.findByRole('region', { name: 'Интерактивті карта' })
+    const min = Math.min(...listings.filter(item => item.cityId === 'almaty').map(item => item.pricePerNight))
+    await userEvent.selectOptions(screen.getByLabelText('Сайт тілі'), 'en')
+    expect(map.querySelector('.map-city-almaty .map-marker-price').textContent).toBe('From ' + formatListingPrice(min, 'en') + ' ₸')
+    await userEvent.selectOptions(screen.getByLabelText(translate('en', 'app.language')), 'ru')
+    expect(map.querySelector('.map-city-almaty .map-marker-price').textContent).toBe('от ' + formatListingPrice(min, 'ru') + ' ₸')
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
